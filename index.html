@@ -3,127 +3,304 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Signal perdu</title>
+<title>...</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#12131a; --surface:#1b1d28; --line:#2c2f40; --text:#e8e9f0; --muted:#8a8ea6; --accent:#7c9cff; --ok:#6ee7b7; --bad:#ff6b8a;
+  --bg:#050505; --blood:#a1121b; --blood-dim:#4a0a0f; --text:#cfc9c4; --muted:#6f6a66; --surface:#0d0b0b; --line:#2a1214;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 *,*::before,*::after{box-sizing:inherit}
-html{height:100%}
-body{margin:0;min-height:100%;background:radial-gradient(900px 500px at 50% -10%,#232640 0,var(--bg) 70%);color:var(--text);font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
-main{width:100%;max-width:420px;padding:24px;text-align:center}
-h1{font-size:2rem;margin:0 0 8px;letter-spacing:-.02em;font-weight:600}
-p{color:var(--muted);margin:0 0 28px;line-height:1.5}
-.view{display:none}.view.active{display:block}
-.dots{display:flex;justify-content:center;gap:14px;margin-bottom:28px}
-.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);transition:.2s}
-.dot.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:300px;margin:0 auto}
-.pad button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:1.5rem;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
-.pad button:hover{border-color:var(--accent);background:#22253a}
-.pad button:active{transform:scale(.92)}
-.pad button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.pad .ghost{background:none;border-color:transparent;font-size:1.1rem;color:var(--muted)}
-#msg{min-height:1.5em;margin-top:22px;color:var(--muted);font-size:.95rem}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text); overflow:hidden;
+  font-family:"Special Elite","Courier New",monospace;
+}
+/* Vignette + grain très léger */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:5;
+  background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.92) 100%);
+}
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:6; opacity:.05;
+  background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);
+  animation:grain 1.2s steps(3) infinite;
+}
+@keyframes grain{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(1px)}}
+
+#scene{
+  position:relative; z-index:2; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px; text-align:center; gap:32px;
+}
+
+/* Les yeux apparaissent dans le noir */
+#eyes{width:min(260px,60vw); opacity:0; transition:opacity 3s ease 2s}
+#eyes.on{opacity:1}
+#eyes ellipse.w{fill:#e9e2d8}
+#eyes circle.p{fill:#120000}
+#eyes circle.i{fill:var(--blood)}
+#eyes .lid{animation:blink 7s infinite; transform-origin:center; transform-box:fill-box}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.05)}}
+
+#whisper{
+  font-family:"IM Fell English",Georgia,serif; font-style:italic;
+  font-size:clamp(1.6rem,6vw,2.6rem); color:var(--blood);
+  min-height:2.4em; margin:0; letter-spacing:.04em;
+  text-shadow:0 0 18px rgba(161,18,27,.45);
+  animation:flicker 5s infinite;
+  transition:opacity .8s;
+}
+#whisper.hide{opacity:0}
+@keyframes flicker{
+  0%,18%,22%,62%,64%,100%{opacity:1}
+  20%{opacity:.25} 63%{opacity:.4}
+}
+
+/* Petit bouton "innocent" */
+#tiny{
+  position:fixed; z-index:7; bottom:calc(22px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
+  width:34px; height:34px; border-radius:50%;
+  border:1px solid var(--line); background:#0b0a0a; color:var(--muted);
+  font:inherit; font-size:.8rem; cursor:pointer; opacity:.55;
+  transition:opacity .3s, border-color .3s, box-shadow .3s;
+}
+#tiny:hover,#tiny:focus-visible{opacity:1; border-color:var(--blood); box-shadow:0 0 14px rgba(161,18,27,.5); outline:none}
+
+/* Fenêtres (coffre + secret) */
+.overlay{
+  position:fixed; inset:0; z-index:10; display:none;
+  align-items:center; justify-content:center; padding:24px;
+  background:rgba(0,0,0,.94);
+}
+.overlay.open{display:flex; animation:fade .6s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{width:100%; max-width:380px; text-align:center}
+.panel h2{font-family:"IM Fell English",Georgia,serif; font-weight:400; font-size:1.8rem; margin:0 0 6px; color:var(--text)}
+.panel p.sub{color:var(--muted); margin:0 0 24px; font-size:.95rem}
+
+.dots{display:flex; justify-content:center; gap:14px; margin-bottom:26px}
+.dot{width:14px; height:14px; border-radius:50%; border:2px solid var(--blood-dim); transition:.2s}
+.dot.on{background:var(--blood); border-color:var(--blood); box-shadow:0 0 10px var(--blood)}
+.pad{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:290px; margin:0 auto}
+.pad button{
+  aspect-ratio:1; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  color:var(--text); font:inherit; font-size:1.4rem; cursor:pointer;
+  transition:transform .12s, border-color .2s, box-shadow .2s;
+}
+.pad button:hover{border-color:var(--blood); box-shadow:0 0 12px rgba(161,18,27,.35)}
+.pad button:active{transform:scale(.9)}
+.pad button:focus-visible{outline:2px solid var(--blood); outline-offset:3px}
+.pad .ghost{background:none; border-color:transparent; color:var(--muted); font-size:1.1rem}
+#msg{min-height:1.6em; margin-top:22px; color:var(--muted); font-size:.95rem}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.reveal{animation:pop .6s cubic-bezier(.2,1.2,.4,1)}
-@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:16px;margin-bottom:24px}
-.card img{width:100%;height:auto;border-radius:18px;display:block}
-.card .err{color:var(--bad);font-size:.9rem;padding:24px 8px;line-height:1.5}
-.pill{display:inline-block;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:12px 26px;font:inherit;cursor:pointer;transition:.2s}
-.pill:hover{border-color:var(--accent)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.pill{
+  margin-top:26px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
+  color:var(--muted); padding:11px 24px; font:inherit; cursor:pointer; transition:.2s;
+}
+.pill:hover,.pill:focus-visible{border-color:var(--blood); color:var(--text); outline:none}
+
+/* Message secret */
+#secret .panel{max-width:520px; text-align:left}
+#letter{font-size:clamp(1rem,3.6vw,1.2rem); line-height:1.8; min-height:12em; white-space:pre-wrap}
+#letter .red{color:var(--blood)}
+#letter .caret{display:inline-block; width:.6em; background:var(--blood); animation:blinkc 1s steps(2) infinite}
+@keyframes blinkc{50%{opacity:0}}
+#pic{display:none; margin-top:22px}
+#pic img,#pic svg{width:100%; height:auto; display:block; border-radius:14px; border:1px solid var(--line); animation:flicker 4s infinite}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <!-- Écran verrouillé -->
-  <section class="view active" id="lock">
-    <h1>Accès restreint</h1>
-    <p>Entre le code à 4 chiffres pour continuer.</p>
+
+<!-- Écran d'accueil : rien à faire -->
+<div id="scene">
+  <svg id="eyes" viewBox="0 0 260 90" aria-hidden="true">
+    <g class="lid">
+      <ellipse class="w" cx="70" cy="45" rx="42" ry="24"/>
+      <circle class="i" id="iris1" cx="70" cy="45" r="13"/>
+      <circle class="p" id="pupil1" cx="70" cy="45" r="6"/>
+    </g>
+    <g class="lid">
+      <ellipse class="w" cx="190" cy="45" rx="42" ry="24"/>
+      <circle class="i" id="iris2" cx="190" cy="45" r="13"/>
+      <circle class="p" id="pupil2" cx="190" cy="45" r="6"/>
+    </g>
+  </svg>
+  <p id="whisper" role="status"></p>
+</div>
+
+<button id="tiny" type="button" aria-label="Ok">ok</button>
+
+<!-- Le coffre -->
+<div class="overlay" id="vault" role="dialog" aria-modal="true" aria-label="Verrou">
+  <div class="panel">
+    <h2>Tu n’aurais pas dû.</h2>
+    <p class="sub">Quatre chiffres. Pas un de plus.</p>
     <div class="dots" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
     <div class="pad" id="pad"></div>
     <div id="msg" role="status"></div>
-  </section>
+    <button class="pill" id="closeVault" type="button">Fuir</button>
+  </div>
+</div>
 
-  <!-- Zone cachée : l'image s'affiche directement -->
-  <section class="view" id="secret">
-    <h1>Tu l’as trouvé</h1>
-    <p>Voici la surprise.</p>
-    <div class="card reveal" id="card">
-      <!-- Mets ici le nom EXACT de ton fichier image (majuscules et extension comprises) -->
-      <img id="surprise" src="meme.jpg" alt="Surprise">
-    </div>
-    <button class="pill" id="back">Reverrouiller</button>
-  </section>
-</main>
+<!-- Le secret -->
+<div class="overlay" id="secret" role="dialog" aria-modal="true" aria-label="Message caché">
+  <div class="panel">
+    <div id="letter"></div>
+    <div id="pic"></div>
+    <button class="pill" id="closeSecret" type="button">Refermer</button>
+  </div>
+</div>
 
 <script>
 (function(){
-  var CODE = "1234";   // <- change le code ici
-  var entered = "";
-  var pad = document.getElementById("pad"),
-      dots = document.querySelectorAll(".dot"),
-      msg = document.getElementById("msg");
-  var keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+  /* ====== À PERSONNALISER ====== */
+  var CODE = "1234";
 
+  // Messages qui défilent sur l'écran d'accueil
+  var WHISPERS = ["Tu n’as rien à faire ici.", "Je te vois.", "Pars.", "Tu n’es pas seul."];
+
+  // Texte du message secret (ligne vide = pause). Utilise [[mot]] pour mettre en rouge.
+  var LETTER = [
+    "Tu as trouvé la cachette.",
+    "Je savais que tu viendrais.",
+    "",
+    "Ils t’ont dit que personne n’était resté.",
+    "Ils ont [[menti]].",
+    "",
+    "Le prochain indice dort là où la lumière ne va plus.",
+    "Compte les yeux. Il en [[manque]] un."
+  ];
+
+  // Image optionnelle dans le secret (ex : "scene.jpg"). Laisse "" pour l'œil dessiné par défaut.
+  var IMAGE_SRC = "";
+  /* ============================= */
+
+  var $ = function(id){return document.getElementById(id)};
+
+  /* --- Messages inquiétants --- */
+  var wi = 0, whisper = $("whisper");
+  function nextWhisper(){
+    whisper.classList.add("hide");
+    setTimeout(function(){
+      whisper.textContent = WHISPERS[wi % WHISPERS.length]; wi++;
+      whisper.classList.remove("hide");
+    }, 800);
+  }
+  setTimeout(function(){ whisper.textContent = WHISPERS[0]; wi = 1; }, 1200);
+  setInterval(nextWhisper, 6000);
+  setTimeout(function(){ $("eyes").classList.add("on"); }, 100);
+
+  /* --- Les yeux suivent le curseur / le doigt --- */
+  var eyes = [
+    {cx:70,  iris:$("iris1"), pupil:$("pupil1")},
+    {cx:190, iris:$("iris2"), pupil:$("pupil2")}
+  ];
+  function look(x, y){
+    var r = $("eyes").getBoundingClientRect();
+    eyes.forEach(function(e){
+      var ex = r.left + (e.cx/260)*r.width, ey = r.top + r.height/2;
+      var a = Math.atan2(y-ey, x-ex), d = Math.min(14, Math.hypot(x-ex, y-ey)/12);
+      var dx = Math.cos(a)*d, dy = Math.sin(a)*d*0.6;
+      e.iris.setAttribute("cx", e.cx+dx);  e.iris.setAttribute("cy", 45+dy);
+      e.pupil.setAttribute("cx", e.cx+dx*1.1); e.pupil.setAttribute("cy", 45+dy*1.1);
+    });
+  }
+  window.addEventListener("mousemove", function(ev){look(ev.clientX, ev.clientY)});
+  window.addEventListener("touchmove", function(ev){var t=ev.touches[0]; look(t.clientX, t.clientY)}, {passive:true});
+
+  /* --- Ouverture / fermeture des fenêtres --- */
+  function open(id){ $(id).classList.add("open"); }
+  function close(id){ $(id).classList.remove("open"); }
+  $("tiny").addEventListener("click", function(){ reset(); open("vault"); });
+  $("closeVault").addEventListener("click", function(){ close("vault"); });
+  $("closeSecret").addEventListener("click", function(){ close("secret"); });
+
+  /* --- Clavier --- */
+  var entered = "", dots = document.querySelectorAll(".dot"), msg = $("msg"), pad = $("pad");
+  var keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
   keys.forEach(function(k){
     var b = document.createElement("button");
-    b.type = "button";
-    b.textContent = k;
-    if (k === "C" || k === "⌫") b.className = "ghost";
-    b.setAttribute("aria-label", k === "C" ? "Effacer tout" : k === "⌫" ? "Supprimer" : "Chiffre " + k);
+    b.type = "button"; b.textContent = k;
+    if (k==="C"||k==="⌫") b.className = "ghost";
+    b.setAttribute("aria-label", k==="C"?"Effacer tout":k==="⌫"?"Supprimer":"Chiffre "+k);
     b.addEventListener("click", function(){ press(k); });
     pad.appendChild(b);
   });
-
-  // Si l'image est introuvable, on affiche le nom recherché
-  var img = document.getElementById("surprise");
-  img.addEventListener("error", function(){
-    document.getElementById("card").innerHTML =
-      '<div class="err">Image introuvable : <strong>' + img.getAttribute("src") +
-      '</strong><br>Vérifie que ce fichier est bien à côté de index.html, avec exactement ce nom.</div>';
-  });
-
-  function render(){
-    dots.forEach(function(d, i){ d.classList.toggle("on", i < entered.length); });
-  }
-  function show(id){
-    document.querySelectorAll(".view").forEach(function(v){
-      v.classList.toggle("active", v.id === id);
-    });
-  }
+  function render(){ dots.forEach(function(d,i){ d.classList.toggle("on", i < entered.length); }); }
+  function reset(){ entered = ""; msg.textContent = ""; render(); }
   function press(k){
-    if (k === "C") { entered = ""; }
-    else if (k === "⌫") { entered = entered.slice(0, -1); }
-    else if (entered.length < 4) { entered += k; }
-    msg.textContent = "";
-    render();
-    if (entered.length === 4) {
-      if (entered === CODE) {
-        msg.style.color = "var(--ok)";
-        msg.textContent = "Accès accordé";
-        setTimeout(function(){ show("secret"); entered = ""; render(); msg.textContent = ""; }, 500);
+    if (k==="C") entered = "";
+    else if (k==="⌫") entered = entered.slice(0,-1);
+    else if (entered.length < 4) entered += k;
+    msg.textContent = ""; render();
+    if (entered.length === 4){
+      if (entered === CODE){
+        msg.style.color = "var(--blood)"; msg.textContent = "…";
+        setTimeout(function(){ close("vault"); reset(); revealSecret(); }, 600);
       } else {
-        msg.style.color = "var(--bad)";
-        msg.textContent = "Code incorrect";
-        var d = document.getElementById("dots");
-        d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+        msg.style.color = "var(--muted)"; msg.textContent = "Non.";
+        var d = $("dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
         setTimeout(function(){ entered = ""; render(); }, 450);
       }
     }
   }
-
   document.addEventListener("keydown", function(e){
-    if (!document.getElementById("lock").classList.contains("active")) return;
+    if (e.key === "Escape"){ close("vault"); close("secret"); return; }
+    if (!$("vault").classList.contains("open")) return;
     if (/^[0-9]$/.test(e.key)) press(e.key);
     else if (e.key === "Backspace") press("⌫");
   });
 
-  document.getElementById("back").addEventListener("click", function(){ show("lock"); });
+  /* --- Message secret écrit lettre par lettre --- */
+  var typing = null;
+  function revealSecret(){
+    open("secret");
+    var el = $("letter"), pic = $("pic");
+    el.innerHTML = ""; pic.style.display = "none"; pic.innerHTML = "";
+    var text = LETTER.join("\n"), i = 0, html = "", red = false;
+    clearInterval(typing);
+    typing = setInterval(function(){
+      if (text.substr(i,2) === "[["){ red = true; html += '<span class="red">'; i += 2; return; }
+      if (text.substr(i,2) === "]]"){ red = false; html += "</span>"; i += 2; return; }
+      if (i >= text.length){
+        clearInterval(typing);
+        el.innerHTML = html + (red ? "</span>" : "");
+        showPicture();
+        return;
+      }
+      html += text.charAt(i) === "\n" ? "\n" : text.charAt(i).replace("<","&lt;");
+      i++;
+      el.innerHTML = html + (red ? "</span>" : "") + '<span class="caret"> </span>';
+    }, 55);
+  }
+
+  function showPicture(){
+    var pic = $("pic");
+    if (IMAGE_SRC){
+      var img = new Image();
+      img.alt = "";
+      img.onload = function(){ pic.innerHTML = ""; pic.appendChild(img); pic.style.display = "block"; };
+      img.onerror = function(){ pic.innerHTML = '<p style="color:var(--blood)">Image introuvable : ' + IMAGE_SRC + '</p>'; pic.style.display = "block"; };
+      img.src = IMAGE_SRC;
+    } else {
+      pic.innerHTML =
+        '<svg viewBox="0 0 400 220" role="img" aria-label="Un œil grand ouvert">' +
+        '<rect width="400" height="220" fill="#070303"/>' +
+        '<path d="M20 110 Q200 -10 380 110 Q200 230 20 110Z" fill="#e9e2d8"/>' +
+        '<circle cx="200" cy="110" r="62" fill="#a1121b"/>' +
+        '<circle cx="200" cy="110" r="28" fill="#0a0000"/>' +
+        '<path d="M60 105 L110 108 M80 130 L125 122 M340 105 L290 108 M320 130 L275 122" stroke="#8a1018" stroke-width="2" fill="none"/>' +
+        '</svg>';
+      pic.style.display = "block";
+    }
+  }
 })();
 </script>
 </body>

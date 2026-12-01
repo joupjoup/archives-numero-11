@@ -9,72 +9,69 @@
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#050505; --blood:#a1121b; --blood-dim:#4a0a0f; --text:#cfc9c4; --muted:#6f6a66; --surface:#0d0b0b; --line:#2a1214;
+  --bg:#050505; --blood:#a1121b; --blood-dim:#4a0a0f; --text:#cfc9c4; --muted:#7a7570; --surface:#0d0b0b; --line:#2a1214;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 *,*::before,*::after{box-sizing:inherit}
 html,body{height:100%}
-body{
-  margin:0; background:var(--bg); color:var(--text); overflow:hidden;
-  font-family:"Special Elite","Courier New",monospace;
+body{margin:0; background:var(--bg); color:var(--text); overflow:hidden; font-family:"Special Elite","Courier New",monospace}
+
+/* Fausse vidéo VHS (dessinée dans un canvas basse résolution) */
+#vhs{
+  position:fixed; inset:0; width:100%; height:100%; z-index:0;
+  image-rendering:pixelated; opacity:.9; filter:contrast(1.15) saturate(.55) blur(.4px);
 }
-/* Vignette + grain très léger */
+/* Vignette + lignes de balayage */
 body::before{
   content:""; position:fixed; inset:0; pointer-events:none; z-index:5;
-  background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.92) 100%);
+  background:radial-gradient(ellipse at center,transparent 20%,rgba(0,0,0,.9) 100%);
 }
 body::after{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:6; opacity:.05;
-  background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);
-  animation:grain 1.2s steps(3) infinite;
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:6; opacity:.12;
+  background-image:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px);
 }
-@keyframes grain{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(1px)}}
 
 #scene{
   position:relative; z-index:2; height:100%;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:24px; text-align:center; gap:32px;
+  padding:24px; text-align:center; gap:26px;
 }
 
-/* Les yeux apparaissent dans le noir */
-#eyes{width:min(260px,60vw); opacity:0; transition:opacity 3s ease 2s}
+/* Visage à peine perceptible + yeux en colère */
+#eyes{width:min(300px,72vw); opacity:0; transition:opacity 4s ease 2s}
 #eyes.on{opacity:1}
+#face{animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.07}50%{opacity:.13}}
 #eyes ellipse.w{fill:#e9e2d8}
 #eyes circle.p{fill:#120000}
 #eyes circle.i{fill:var(--blood)}
-#eyes .lid{animation:blink 7s infinite; transform-origin:center; transform-box:fill-box}
+#eyes .lid{fill:#060707}
+#eyes .brow{stroke:#2b0d0f; stroke-width:9; stroke-linecap:round; fill:none}
+#eyes .blink{animation:blink 7s infinite; transform-origin:center; transform-box:fill-box}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.05)}}
 
 #whisper{
   font-family:"IM Fell English",Georgia,serif; font-style:italic;
   font-size:clamp(1.6rem,6vw,2.6rem); color:var(--blood);
   min-height:2.4em; margin:0; letter-spacing:.04em;
-  text-shadow:0 0 18px rgba(161,18,27,.45);
-  animation:flicker 5s infinite;
-  transition:opacity .8s;
+  text-shadow:0 0 18px rgba(161,18,27,.5),0 2px 6px #000;
+  animation:flicker 5s infinite; transition:opacity .8s;
 }
 #whisper.hide{opacity:0}
-@keyframes flicker{
-  0%,18%,22%,62%,64%,100%{opacity:1}
-  20%{opacity:.25} 63%{opacity:.4}
-}
+@keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%{opacity:.25}63%{opacity:.4}}
 
-/* Petit bouton "innocent" */
+/* Petit bouton discret */
 #tiny{
-  position:fixed; z-index:7; bottom:calc(22px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
-  width:34px; height:34px; border-radius:50%;
-  border:1px solid var(--line); background:#0b0a0a; color:var(--muted);
-  font:inherit; font-size:.8rem; cursor:pointer; opacity:.55;
-  transition:opacity .3s, border-color .3s, box-shadow .3s;
+  position:fixed; z-index:7; bottom:calc(20px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
+  padding:7px 16px; border-radius:999px;
+  border:1px solid var(--line); background:rgba(11,10,10,.85); color:var(--muted);
+  font:inherit; font-size:.72rem; letter-spacing:.12em; cursor:pointer; opacity:.5;
+  transition:opacity .3s, border-color .3s, box-shadow .3s, color .3s;
 }
-#tiny:hover,#tiny:focus-visible{opacity:1; border-color:var(--blood); box-shadow:0 0 14px rgba(161,18,27,.5); outline:none}
+#tiny:hover,#tiny:focus-visible{opacity:1; color:var(--text); border-color:var(--blood); box-shadow:0 0 14px rgba(161,18,27,.5); outline:none}
 
 /* Fenêtres (coffre + secret) */
-.overlay{
-  position:fixed; inset:0; z-index:10; display:none;
-  align-items:center; justify-content:center; padding:24px;
-  background:rgba(0,0,0,.94);
-}
+.overlay{position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.94)}
 .overlay.open{display:flex; animation:fade .6s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .panel{width:100%; max-width:380px; text-align:center}
@@ -98,10 +95,7 @@ body::after{
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 
-.pill{
-  margin-top:26px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
-  color:var(--muted); padding:11px 24px; font:inherit; cursor:pointer; transition:.2s;
-}
+.pill{margin-top:26px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--muted); padding:11px 24px; font:inherit; cursor:pointer; transition:.2s}
 .pill:hover,.pill:focus-visible{border-color:var(--blood); color:var(--text); outline:none}
 
 /* Message secret */
@@ -118,24 +112,39 @@ body::after{
 </head>
 <body>
 
+<canvas id="vhs" aria-hidden="true"></canvas>
+
 <!-- Écran d'accueil : rien à faire -->
 <div id="scene">
-  <svg id="eyes" viewBox="0 0 260 90" aria-hidden="true">
-    <g class="lid">
-      <ellipse class="w" cx="70" cy="45" rx="42" ry="24"/>
-      <circle class="i" id="iris1" cx="70" cy="45" r="13"/>
-      <circle class="p" id="pupil1" cx="70" cy="45" r="6"/>
+  <svg id="eyes" viewBox="0 0 260 180" aria-hidden="true">
+    <!-- Visage presque invisible -->
+    <g id="face">
+      <ellipse cx="130" cy="92" rx="100" ry="88" fill="#9a9088"/>
+      <path d="M92 150 Q130 138 168 150" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="40" cy="120" rx="18" ry="30" fill="#000" opacity=".5"/>
+      <ellipse cx="220" cy="120" rx="18" ry="30" fill="#000" opacity=".5"/>
     </g>
-    <g class="lid">
-      <ellipse class="w" cx="190" cy="45" rx="42" ry="24"/>
-      <circle class="i" id="iris2" cx="190" cy="45" r="13"/>
-      <circle class="p" id="pupil2" cx="190" cy="45" r="6"/>
+    <!-- Yeux -->
+    <g class="blink">
+      <ellipse class="w" cx="75" cy="88" rx="42" ry="22"/>
+      <circle class="i" id="iris1" cx="75" cy="88" r="13"/>
+      <circle class="p" id="pupil1" cx="75" cy="88" r="6"/>
     </g>
+    <g class="blink">
+      <ellipse class="w" cx="185" cy="88" rx="42" ry="22"/>
+      <circle class="i" id="iris2" cx="185" cy="88" r="13"/>
+      <circle class="p" id="pupil2" cx="185" cy="88" r="6"/>
+    </g>
+    <!-- Paupières et sourcils froncés -->
+    <polygon class="lid" points="28,50 122,50 122,82 28,66"/>
+    <polygon class="lid" points="232,50 138,50 138,82 232,66"/>
+    <path class="brow" d="M24 60 L124 82"/>
+    <path class="brow" d="M236 60 L136 82"/>
   </svg>
   <p id="whisper" role="status"></p>
 </div>
 
-<button id="tiny" type="button" aria-label="Ok">ok</button>
+<button id="tiny" type="button">Administration</button>
 
 <!-- Le coffre -->
 <div class="overlay" id="vault" role="dialog" aria-modal="true" aria-label="Verrou">
@@ -163,10 +172,9 @@ body::after{
   /* ====== À PERSONNALISER ====== */
   var CODE = "1234";
 
-  // Messages qui défilent sur l'écran d'accueil
   var WHISPERS = ["Tu n’as rien à faire ici.", "Je te vois.", "Pars.", "Tu n’es pas seul."];
 
-  // Texte du message secret (ligne vide = pause). Utilise [[mot]] pour mettre en rouge.
+  // Ligne vide = pause. [[mot]] = mot en rouge.
   var LETTER = [
     "Tu as trouvé la cachette.",
     "Je savais que tu viendrais.",
@@ -178,8 +186,13 @@ body::after{
     "Compte les yeux. Il en [[manque]] un."
   ];
 
-  // Image optionnelle dans le secret (ex : "scene.jpg"). Laisse "" pour l'œil dessiné par défaut.
+  // Image optionnelle dans le secret (ex : "scene.jpg"). Laisse "" pour l'œil dessiné.
   var IMAGE_SRC = "";
+
+  // Infos affichées sur la fausse caméra
+  var CAM_LABEL = "CAM 03";
+  var CAM_DATE  = "14 MAR 1994";
+  var CAM_START = [3, 12, 40];   // heure de départ du compteur : h, min, s
   /* ============================= */
 
   var $ = function(id){return document.getElementById(id)};
@@ -199,21 +212,136 @@ body::after{
 
   /* --- Les yeux suivent le curseur / le doigt --- */
   var eyes = [
-    {cx:70,  iris:$("iris1"), pupil:$("pupil1")},
-    {cx:190, iris:$("iris2"), pupil:$("pupil2")}
+    {cx:75,  iris:$("iris1"), pupil:$("pupil1")},
+    {cx:185, iris:$("iris2"), pupil:$("pupil2")}
   ];
   function look(x, y){
     var r = $("eyes").getBoundingClientRect();
     eyes.forEach(function(e){
-      var ex = r.left + (e.cx/260)*r.width, ey = r.top + r.height/2;
+      var ex = r.left + (e.cx/260)*r.width, ey = r.top + (88/180)*r.height;
       var a = Math.atan2(y-ey, x-ex), d = Math.min(14, Math.hypot(x-ex, y-ey)/12);
-      var dx = Math.cos(a)*d, dy = Math.sin(a)*d*0.6;
-      e.iris.setAttribute("cx", e.cx+dx);  e.iris.setAttribute("cy", 45+dy);
-      e.pupil.setAttribute("cx", e.cx+dx*1.1); e.pupil.setAttribute("cy", 45+dy*1.1);
+      var dx = Math.cos(a)*d, dy = Math.sin(a)*d*0.5;
+      e.iris.setAttribute("cx", e.cx+dx);  e.iris.setAttribute("cy", 88+dy);
+      e.pupil.setAttribute("cx", e.cx+dx*1.1); e.pupil.setAttribute("cy", 88+dy*1.1);
     });
   }
   window.addEventListener("mousemove", function(ev){look(ev.clientX, ev.clientY)});
   window.addEventListener("touchmove", function(ev){var t=ev.touches[0]; look(t.clientX, t.clientY)}, {passive:true});
+
+  /* ================= FAUSSE VIDÉO VHS ================= */
+  var cv = $("vhs"), cx = cv.getContext("2d"), W = 0, H = 0;
+  var people = [
+    {x:.16, s:.85, sit:true,  ph:1.2},
+    {x:.33, s:.95, sit:true,  ph:3.1},
+    {x:.50, s:1.0, sit:false, ph:0.4},   // celui qui reste debout, face caméra
+    {x:.68, s:.9,  sit:true,  ph:5.0},
+    {x:.85, s:1.0, sit:true,  ph:2.2}
+  ];
+  var glitchUntil = 0;
+
+  function size(){
+    var s = 3;
+    W = Math.max(120, Math.floor(innerWidth / s));
+    H = Math.max(160, Math.floor(innerHeight / s));
+    cv.width = W; cv.height = H;
+  }
+
+  function person(p, t){
+    var u = H*.15*p.s, fx = p.x*W + Math.sin(t/1300 + p.ph)*u*.06, fy = H*.78;
+    cx.fillStyle = "#040504";
+    if (p.sit){
+      cx.beginPath(); cx.ellipse(fx, fy-u*.8, u*.75, u*.9, 0, 0, 7); cx.fill();
+      cx.beginPath(); cx.arc(fx + Math.sin(t/2000 + p.ph)*u*.15, fy-u*1.85 + Math.sin(t/900 + p.ph)*u*.03, u*.38, 0, 7); cx.fill();
+    } else {
+      var hy = fy - u*3.1;
+      cx.beginPath();
+      cx.moveTo(fx-u*.7, fy); cx.lineTo(fx-u*.55, hy+u*.55); cx.lineTo(fx+u*.55, hy+u*.55); cx.lineTo(fx+u*.7, fy);
+      cx.closePath(); cx.fill();
+      cx.beginPath(); cx.arc(fx, hy, u*.4, 0, 7); cx.fill();
+      cx.fillStyle = "rgba(190,200,190,.10)";          // visage pâle, immobile
+      cx.beginPath(); cx.ellipse(fx, hy+u*.02, u*.26, u*.33, 0, 0, 7); cx.fill();
+    }
+  }
+
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+  function frame(t){
+    var flick = .04*Math.sin(t/90) + (Math.random() < .04 ? .08 : 0);
+
+    // Pièce
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0c110e"); g.addColorStop(.75, "#1a211c");
+    g.addColorStop(.76, "#0a0d0b"); g.addColorStop(1, "#050706");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+
+    // Lampe au plafond
+    var lg = cx.createRadialGradient(W*.5, 0, 0, W*.5, 0, H*.95);
+    lg.addColorStop(0, "rgba(170,190,170," + (.24 + flick) + ")");
+    lg.addColorStop(1, "rgba(0,0,0,0)");
+    cx.fillStyle = lg; cx.fillRect(0, 0, W, H);
+
+    // Personnes enfermées
+    people.forEach(function(p){ person(p, t); });
+
+    // Barreaux au premier plan
+    var n = Math.max(6, Math.round(W/22));
+    for (var i = 0; i < n; i++){
+      var bx = (i + .5) * W / n;
+      cx.fillStyle = "#030403"; cx.fillRect(bx - 1.5, 0, 3, H);
+      cx.fillStyle = "rgba(150,170,150,.08)"; cx.fillRect(bx + 1.5, 0, 1, H);
+    }
+    cx.fillStyle = "#030403"; cx.fillRect(0, H*.1, W, 3);
+
+    // Bruit de bande
+    cx.fillStyle = "rgba(200,220,200,.2)";
+    var dots = Math.floor(W*H/90);
+    for (var k = 0; k < dots; k++) cx.fillRect(Math.random()*W, Math.random()*H, 1, 1);
+
+    // Bande de tracking qui descend + décalage
+    var bh = Math.max(6, Math.floor(H*.06));
+    var ty = Math.floor((t/14) % (H + 40)) - 20;
+    if (ty >= 0 && ty + bh <= H){
+      var dx = (Math.random() < .5 ? -1 : 1) * (3 + Math.random()*7);
+      cx.drawImage(cv, 0, ty, W, bh, dx, ty, W, bh);
+      cx.fillStyle = "rgba(210,230,210,.28)"; cx.fillRect(0, ty + bh, W, 1);
+    }
+
+    // Saute d'image occasionnelle
+    if (t > glitchUntil && Math.random() < .015) glitchUntil = t + 220;
+    if (t < glitchUntil){
+      var gy = Math.floor(Math.random()*H*.7), gh = Math.floor(H*.15);
+      cx.drawImage(cv, 0, gy, W, gh, (Math.random()-.5)*W*.2, gy, W, gh);
+      cx.fillStyle = "rgba(220,240,220,.12)"; cx.fillRect(0, gy, W, gh);
+    }
+
+    // Texte caméra
+    var fs = Math.max(9, Math.round(H/20));
+    cx.font = fs + "px 'Courier New',monospace"; cx.textBaseline = "top";
+    var pad = 6;
+    if (Math.floor(t/600) % 2 === 0){
+      cx.fillStyle = "#d02a2a"; cx.beginPath(); cx.arc(pad + fs*.4, pad + fs*.5, fs*.32, 0, 7); cx.fill();
+    }
+    cx.fillStyle = "rgba(225,235,225,.85)";
+    cx.fillText("REC", pad + fs, pad);
+    cx.textAlign = "right"; cx.fillText(CAM_LABEL, W - pad, pad);
+    var sec = Math.floor(t/1000) + CAM_START[0]*3600 + CAM_START[1]*60 + CAM_START[2];
+    var tc = pad2(Math.floor(sec/3600)%24) + ":" + pad2(Math.floor(sec/60)%60) + ":" + pad2(sec%60);
+    cx.textAlign = "left";
+    cx.fillText(CAM_DATE, pad, H - pad - fs*2.2);
+    cx.fillText(tc, pad, H - pad - fs*1.1);
+    cx.textAlign = "right"; cx.fillText("SP", W - pad, H - pad - fs*1.1);
+    cx.textAlign = "left";
+  }
+
+  var last = 0, reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function loop(t){
+    if (t - last > 66){ last = t; frame(t); }   // ~15 images/s, effet cassette
+    requestAnimationFrame(loop);
+  }
+  size(); frame(0);
+  if (!reduced) requestAnimationFrame(loop);
+  window.addEventListener("resize", function(){ size(); frame(performance.now()); });
+  /* ==================================================== */
 
   /* --- Ouverture / fermeture des fenêtres --- */
   function open(id){ $(id).classList.add("open"); }
@@ -223,7 +351,7 @@ body::after{
   $("closeSecret").addEventListener("click", function(){ close("secret"); });
 
   /* --- Clavier --- */
-  var entered = "", dots = document.querySelectorAll(".dot"), msg = $("msg"), pad = $("pad");
+  var entered = "", dotEls = document.querySelectorAll(".dot"), msg = $("msg"), pad = $("pad");
   var keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
   keys.forEach(function(k){
     var b = document.createElement("button");
@@ -233,7 +361,7 @@ body::after{
     b.addEventListener("click", function(){ press(k); });
     pad.appendChild(b);
   });
-  function render(){ dots.forEach(function(d,i){ d.classList.toggle("on", i < entered.length); }); }
+  function render(){ dotEls.forEach(function(d,i){ d.classList.toggle("on", i < entered.length); }); }
   function reset(){ entered = ""; msg.textContent = ""; render(); }
   function press(k){
     if (k==="C") entered = "";

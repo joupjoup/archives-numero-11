@@ -50,7 +50,7 @@ body::after{
   gap:clamp(16px,4vh,30px); padding:28px 20px 90px; text-align:center;
 }
 #face-image{
-  display:block; width:min( min(90vw,550px), 75svh ); max-height:75svh;
+  display:block; width:min( min(90vw,650px), 75svh ); max-height:85svh;
   height:auto; object-fit:contain; opacity:0;
   filter:contrast(1.12) brightness(.88);
   transition:opacity 4s ease 1.2s;
@@ -142,7 +142,7 @@ body::after{
 #secret .panel .pill{display:flex;margin-left:auto;margin-right:auto}
 @media(max-width:420px){
   #scene{padding-left:14px;padding-right:14px}
-  #face-image{width:min(96vw,82svh);max-height:82svh}
+  #face-image{width:min(98vw,98svh);max-height:85svh}
   .overlay{padding-left:12px;padding-right:12px}
   .panel{padding:10px 8px}
 }
@@ -191,21 +191,20 @@ body::after{
   /* ====== À PERSONNALISER ====== */
   var CODE = "1234";
   var WHISPERS = [
-    "Tu n’as rien à faire ici.",
-    "Je te vois.",
-    "Pars.",
-    "Tu n’es pas seul."
+    "Tu n’as rien à faire ici",
+    "Je te vois",
+    "Pars",
+    "Tu n’es pas seul"
   ];
   // Ligne vide = pause. [[mot]] = mot en rouge.
   var LETTER = [
-    "Tu as trouvé la cachette.",
-    "Je savais que tu viendrais.",
+    "Tu ne devrais pas être là.",
     "",
     "Ils t’ont dit que personne n’était resté.",
     "Ils ont [[menti]].",
     "",
-    "Le prochain indice dort là où la lumière ne va plus.",
-    "Compte les yeux. Il en [[manque]] un."
+    "[[César]] sait",
+    "Compte les yeux, ils te [[guideront]]..."
   ];
   // Image optionnelle dans le secret. Laisse "" pour ne rien afficher.
   var IMAGE_SRC = "";

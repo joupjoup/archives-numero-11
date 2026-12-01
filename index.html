@@ -402,6 +402,15 @@ body::after{
     };
     img.src = IMAGE_SRC;
   }
+  /* Masquer les barres de défilement */
+* {
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+
+*::-webkit-scrollbar {
+  display:none;
+}
 })();
 </script>
 </body>

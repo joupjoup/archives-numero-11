@@ -131,10 +131,22 @@ body::after{
   gap:clamp(9px,3vw,14px);width:min(100%,290px);margin:0 auto;
 }
 .pad button{
-  width:100%;aspect-ratio:1;min-height:54px;max-height:76px;
-  border-radius:50%;border:1px solid var(--line);background:var(--surface);
-  color:var(--text);font:inherit;font-size:1.35rem;cursor:pointer;
-  touch-action:manipulation;transition:transform .12s,border-color .2s,box-shadow .2s;
+  width:100%;
+  aspect-ratio:1;
+  min-height:54px;
+  max-height:76px;
+
+  border-radius:22px;
+  border:1px solid rgba(120,35,48,.35);
+  background:linear-gradient(145deg,#191416,#0d0b0c);
+
+  color:var(--text);
+  font-family:"IM Fell English",Georgia,serif;
+  font-size:1.5rem;
+  cursor:pointer;
+
+  touch-action:manipulation;
+  transition:transform .15s,border-color .2s,box-shadow .2s,background .2s;
 }
 .pad button:hover,.pad button:focus-visible{border-color:var(--blood);box-shadow:0 0 12px rgba(161,18,27,.35);outline:none}
 .pad button:active{transform:scale(.94)}
@@ -183,8 +195,8 @@ body::after{
 <!-- Fenêtre du code PIN -->
 <div class="overlay" id="vault" role="dialog" aria-modal="true" aria-labelledby="vaultTitle">
   <div class="panel">
-    <h2 id="vaultTitle">Tu n’aurais pas dû.</h2>
-    <p class="sub">Quatre chiffres. Pas un de plus.</p>
+    <h2 id="vaultTitle"></h2>
+    <p class="sub"></p>
     <div class="dots" id="dots" aria-label="Code PIN saisi">
       <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
     </div>

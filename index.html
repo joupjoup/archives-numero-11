@@ -50,7 +50,7 @@ body::after{
   gap:clamp(16px,4vh,30px); padding:28px 20px 90px; text-align:center;
 }
 #face-image{
-  width:min(82vw,42svh);max-height:48svh
+  display:block; width:min( min(90vw,550px), 75svh ); max-height:75svh;
   height:auto; object-fit:contain; opacity:0;
   filter:contrast(1.12) brightness(.88);
   transition:opacity 4s ease 1.2s;
@@ -142,7 +142,7 @@ body::after{
 #secret .panel .pill{display:flex;margin-left:auto;margin-right:auto}
 @media(max-width:420px){
   #scene{padding-left:14px;padding-right:14px}
-  #face-image{width:min(82vw,42svh);max-height:48svh}
+  #face-image{width:min(96vw,82svh);max-height:82svh}
   .overlay{padding-left:12px;padding-right:12px}
   .panel{padding:10px 8px}
 }

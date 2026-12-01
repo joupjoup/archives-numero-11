@@ -179,6 +179,16 @@ body::after{
   *,*::before,*::after{animation:none!important;transition:none!important}
   #face-image{opacity:1}
 }
+  
+  /* Masquer les barres de défilement */
+* {
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+
+*::-webkit-scrollbar {
+  display:none;
+}
 </style>
 </head>
 <body>
@@ -402,15 +412,6 @@ body::after{
     };
     img.src = IMAGE_SRC;
   }
-  /* Masquer les barres de défilement */
-* {
-  scrollbar-width:none;
-  -ms-overflow-style:none;
-}
-
-*::-webkit-scrollbar {
-  display:none;
-}
 })();
 </script>
 </body>

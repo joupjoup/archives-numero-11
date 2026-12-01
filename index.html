@@ -38,17 +38,63 @@ body::after{
 }
 
 /* Visage à peine perceptible + yeux en colère */
-#eyes{width:min(300px,72vw); opacity:0; transition:opacity 4s ease 2s}
-#eyes.on{opacity:1}
-#face{animation:breathe 6s ease-in-out infinite}
-@keyframes breathe{0%,100%{opacity:.07}50%{opacity:.13}}
-#eyes ellipse.w{fill:#e9e2d8}
-#eyes circle.p{fill:#120000}
-#eyes circle.i{fill:var(--blood)}
-#eyes .lid{fill:#060707}
-#eyes .brow{stroke:#2b0d0f; stroke-width:9; stroke-linecap:round; fill:none}
-#eyes .blink{animation:blink 7s infinite; transform-origin:center; transform-box:fill-box}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.05)}}
+/* Visage sombre et inquiétant */
+#eyes {
+  width:min(340px,85vw);
+  opacity:0;
+  transition:opacity 4s ease 2s;
+  filter:contrast(1.3);
+}
+
+#eyes.on { opacity:1; }
+
+#face {
+  animation:breathe 7s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { opacity:.65; }
+  50% { opacity:.9; }
+}
+
+#eyes .hood {
+  fill:#020202;
+  stroke:#111;
+  stroke-width:2;
+}
+
+#eyes .skin {
+  fill:#080808;
+  opacity:.8;
+}
+
+#eyes .shadow {
+  fill:#000;
+  opacity:.8;
+}
+
+#eyes .eye-ring {
+  fill:none;
+  stroke:#aaa9a4;
+  stroke-width:2;
+  opacity:.65;
+  filter:url(#eyeGlow);
+}
+
+#eyes circle.i {
+  fill:#aaa9a4;
+  opacity:.55;
+}
+
+#eyes circle.p {
+  fill:#000;
+}
+
+#eyes .grain {
+  opacity:.22;
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
 
 #whisper{
   font-family:"IM Fell English",Georgia,serif; font-style:italic;
@@ -116,31 +162,94 @@ body::after{
 
 <!-- Écran d'accueil : rien à faire -->
 <div id="scene">
-  <svg id="eyes" viewBox="0 0 260 180" aria-hidden="true">
-    <!-- Visage presque invisible -->
-    <g id="face">
-      <ellipse cx="130" cy="92" rx="100" ry="88" fill="#9a9088"/>
-      <path d="M92 150 Q130 138 168 150" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="40" cy="120" rx="18" ry="30" fill="#000" opacity=".5"/>
-      <ellipse cx="220" cy="120" rx="18" ry="30" fill="#000" opacity=".5"/>
-    </g>
-    <!-- Yeux -->
-    <g class="blink">
-      <ellipse class="w" cx="75" cy="88" rx="42" ry="22"/>
-      <circle class="i" id="iris1" cx="75" cy="88" r="13"/>
-      <circle class="p" id="pupil1" cx="75" cy="88" r="6"/>
-    </g>
-    <g class="blink">
-      <ellipse class="w" cx="185" cy="88" rx="42" ry="22"/>
-      <circle class="i" id="iris2" cx="185" cy="88" r="13"/>
-      <circle class="p" id="pupil2" cx="185" cy="88" r="6"/>
-    </g>
-    <!-- Paupières et sourcils froncés -->
-    <polygon class="lid" points="28,50 122,50 122,82 28,66"/>
-    <polygon class="lid" points="232,50 138,50 138,82 232,66"/>
-    <path class="brow" d="M24 60 L124 82"/>
-    <path class="brow" d="M236 60 L136 82"/>
-  </svg>
+  <svg id="eyes" viewBox="0 0 260 300" aria-hidden="true">
+
+  <defs>
+    <radialGradient id="faceGradient">
+      <stop offset="0%" stop-color="#161616"/>
+      <stop offset="65%" stop-color="#080808"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+
+    <filter id="eyeGlow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="noise">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency=".8"
+        numOctaves="3"
+        seed="8"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+
+    <clipPath id="silhouette">
+      <path d="
+        M130 8
+        C65 5 35 65 30 130
+        C18 205 8 250 0 300
+        L260 300
+        C252 250 242 205 230 130
+        C225 65 195 5 130 8Z"/>
+    </clipPath>
+  </defs>
+
+  <g id="face">
+
+    <!-- Silhouette extérieure -->
+    <path class="hood" d="
+      M130 8
+      C65 5 35 65 30 130
+      C18 205 8 250 0 300
+      L260 300
+      C252 250 242 205 230 130
+      C225 65 195 5 130 8Z"/>
+
+    <!-- Visage presque entièrement dans l'ombre -->
+    <path class="skin" fill="url(#faceGradient)" d="
+      M62 105
+      C60 55 95 35 130 35
+      C165 35 200 55 198 105
+      C200 175 180 230 130 245
+      C80 230 60 175 62 105Z"/>
+
+    <!-- Ombre du haut du visage -->
+    <path class="shadow" d="
+      M55 105
+      C60 35 95 25 130 25
+      C165 25 200 35 205 105
+      C175 82 85 82 55 105Z"/>
+
+    <!-- Yeux circulaires -->
+    <circle class="eye-ring" cx="91" cy="142" r="7"/>
+    <circle class="eye-ring" cx="169" cy="142" r="7"/>
+
+    <circle class="i" id="iris1" cx="91" cy="142" r="3"/>
+    <circle class="i" id="iris2" cx="169" cy="142" r="3"/>
+
+    <circle class="p" id="pupil1" cx="91" cy="142" r="1.5"/>
+    <circle class="p" id="pupil2" cx="169" cy="142" r="1.5"/>
+
+    <!-- Ombre du nez et de la bouche -->
+    <path d="M130 150 Q124 178 130 185"
+      stroke="#020202" stroke-width="8" fill="none" opacity=".8"/>
+
+    <path d="M110 210 Q130 215 150 210"
+      stroke="#020202" stroke-width="5" fill="none" opacity=".7"/>
+
+    <!-- Texture granuleuse -->
+    <rect class="grain"
+      x="0" y="0" width="260" height="300"
+      filter="url(#noise)"
+      clip-path="url(#silhouette)"/>
+
+  </g>
+</svg>
   <p id="whisper" role="status"></p>
 </div>
 

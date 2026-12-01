@@ -31,7 +31,8 @@ p{color:var(--muted);margin:0 0 28px;line-height:1.5}
 .reveal{animation:pop .6s cubic-bezier(.2,1.2,.4,1)}
 @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:16px;margin-bottom:24px}
-.card svg,.card img{width:100%;height:auto;border-radius:18px;display:block}
+.card img{width:100%;height:auto;border-radius:18px;display:block}
+.card .err{color:var(--bad);font-size:.9rem;padding:24px 8px;line-height:1.5}
 .pill{display:inline-block;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:12px 26px;font:inherit;cursor:pointer;transition:.2s}
 .pill:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -48,18 +49,13 @@ p{color:var(--muted);margin:0 0 28px;line-height:1.5}
     <div id="msg" role="status"></div>
   </section>
 
-  <!-- Zone cachée -->
+  <!-- Zone cachée : l'image s'affiche directement -->
   <section class="view" id="secret">
     <h1>Tu l’as trouvé</h1>
     <p>Voici la surprise.</p>
-    <div class="card reveal">
-  <img src="meme.jpg" alt="Surprise">
-</div>
-      <svg viewBox="0 0 400 260" role="img" aria-label="Image à remplacer">
-        <rect width="400" height="260" fill="#232640"/>
-        <text x="200" y="125" fill="#8a8ea6" font-size="20" text-anchor="middle" font-family="sans-serif">Image à venir</text>
-        <text x="200" y="155" fill="#5d6180" font-size="14" text-anchor="middle" font-family="sans-serif">(emplacement du meme)</text>
-      </svg>
+    <div class="card reveal" id="card">
+      <!-- Mets ici le nom EXACT de ton fichier image (majuscules et extension comprises) -->
+      <img id="surprise" src="meme.jpg" alt="Surprise">
     </div>
     <button class="pill" id="back">Reverrouiller</button>
   </section>
@@ -82,6 +78,14 @@ p{color:var(--muted);margin:0 0 28px;line-height:1.5}
     b.setAttribute("aria-label", k === "C" ? "Effacer tout" : k === "⌫" ? "Supprimer" : "Chiffre " + k);
     b.addEventListener("click", function(){ press(k); });
     pad.appendChild(b);
+  });
+
+  // Si l'image est introuvable, on affiche le nom recherché
+  var img = document.getElementById("surprise");
+  img.addEventListener("error", function(){
+    document.getElementById("card").innerHTML =
+      '<div class="err">Image introuvable : <strong>' + img.getAttribute("src") +
+      '</strong><br>Vérifie que ce fichier est bien à côté de index.html, avec exactement ce nom.</div>';
   });
 
   function render(){
@@ -113,7 +117,6 @@ p{color:var(--muted);margin:0 0 28px;line-height:1.5}
     }
   }
 
-  // Clavier physique
   document.addEventListener("keydown", function(e){
     if (!document.getElementById("lock").classList.contains("active")) return;
     if (/^[0-9]$/.test(e.key)) press(e.key);

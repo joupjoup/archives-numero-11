@@ -1,48 +1,102 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>...</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+
 <style>
-:root{
-  --bg:#050505; --blood:#a1121b; --blood-dim:#4a0a0f; --text:#cfc9c4; --muted:#7a7570; --surface:#0d0b0b; --line:#2a1214;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-*,*::before,*::after{box-sizing:inherit}
-html,body{height:100%}
-body{margin:0; background:var(--bg); color:var(--text); overflow:hidden; font-family:"Special Elite","Courier New",monospace}
-
-/* Fausse vidéo VHS (dessinée dans un canvas basse résolution) */
-#vhs{
-  position:fixed; inset:0; width:100%; height:100%; z-index:0;
-  image-rendering:pixelated; opacity:.9; filter:contrast(1.15) saturate(.55) blur(.4px);
-}
-/* Vignette + lignes de balayage */
-body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:5;
-  background:radial-gradient(ellipse at center,transparent 20%,rgba(0,0,0,.9) 100%);
-}
-body::after{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:6; opacity:.12;
-  background-image:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px);
+:root {
+  --bg:#050505;
+  --blood:#a1121b;
+  --blood-dim:#4a0a0f;
+  --text:#cfc9c4;
+  --muted:#7a7570;
+  --surface:#0d0b0b;
+  --line:#2a1214;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 
-#scene{
-  position:relative; z-index:2; height:100%;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:24px; text-align:center; gap:26px;
+*,*::before,*::after { box-sizing:inherit; }
+
+html,body { height:100%; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  overflow:hidden;
+  font-family:"Special Elite","Courier New",monospace;
 }
 
-/* Visage à peine perceptible + yeux en colère */
-/* Visage sombre et inquiétant */
+/* Fausse vidéo VHS */
+#vhs {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  image-rendering:pixelated;
+  opacity:.9;
+  filter:contrast(1.15) saturate(.55) blur(.4px);
+}
+
+/* Vignette */
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+  background:radial-gradient(
+    ellipse at center,
+    transparent 20%,
+    rgba(0,0,0,.9) 100%
+  );
+}
+
+/* Lignes de balayage */
+body::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:6;
+  opacity:.12;
+  background-image:repeating-linear-gradient(
+    0deg,#000 0 1px,transparent 1px 3px
+  );
+}
+
+#scene {
+  position:relative;
+  z-index:2;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  text-align:center;
+  gap:26px;
+}
+
+/* =========================================
+   VISAGE SOMBRE ET INQUIÉTANT
+   ========================================= */
+
 #eyes {
   width:min(340px,85vw);
   opacity:0;
   transition:opacity 4s ease 2s;
+  overflow:visible;
   filter:contrast(1.3);
 }
 
@@ -50,6 +104,7 @@ body::after{
 
 #face {
   animation:breathe 7s ease-in-out infinite;
+  transform-origin:center;
 }
 
 @keyframes breathe {
@@ -57,22 +112,26 @@ body::after{
   50% { opacity:.9; }
 }
 
+/* Masse extérieure sombre */
 #eyes .hood {
   fill:#020202;
   stroke:#111;
   stroke-width:2;
 }
 
+/* Visage enfoui dans l'ombre */
 #eyes .skin {
   fill:#080808;
   opacity:.8;
 }
 
+/* Ombres */
 #eyes .shadow {
   fill:#000;
-  opacity:.8;
+  opacity:.85;
 }
 
+/* Yeux pâles */
 #eyes .eye-ring {
   fill:none;
   stroke:#aaa9a4;
@@ -90,198 +149,414 @@ body::after{
   fill:#000;
 }
 
+/* Texture granuleuse */
 #eyes .grain {
-  opacity:.22;
+  opacity:.28;
   mix-blend-mode:screen;
   pointer-events:none;
 }
 
-#whisper{
-  font-family:"IM Fell English",Georgia,serif; font-style:italic;
-  font-size:clamp(1.6rem,6vw,2.6rem); color:var(--blood);
-  min-height:2.4em; margin:0; letter-spacing:.04em;
+/* Messages inquiétants */
+#whisper {
+  font-family:"IM Fell English",Georgia,serif;
+  font-style:italic;
+  font-size:clamp(1.6rem,6vw,2.6rem);
+  color:var(--blood);
+  min-height:2.4em;
+  margin:0;
+  letter-spacing:.04em;
   text-shadow:0 0 18px rgba(161,18,27,.5),0 2px 6px #000;
-  animation:flicker 5s infinite; transition:opacity .8s;
+  animation:flicker 5s infinite;
+  transition:opacity .8s;
 }
-#whisper.hide{opacity:0}
-@keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%{opacity:.25}63%{opacity:.4}}
+
+#whisper.hide { opacity:0; }
+
+@keyframes flicker {
+  0%,18%,22%,62%,64%,100% { opacity:1; }
+  20% { opacity:.25; }
+  63% { opacity:.4; }
+}
 
 /* Petit bouton discret */
-#tiny{
-  position:fixed; z-index:7; bottom:calc(20px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
-  padding:7px 16px; border-radius:999px;
-  border:1px solid var(--line); background:rgba(11,10,10,.85); color:var(--muted);
-  font:inherit; font-size:.72rem; letter-spacing:.12em; cursor:pointer; opacity:.5;
-  transition:opacity .3s, border-color .3s, box-shadow .3s, color .3s;
+#tiny {
+  position:fixed;
+  z-index:7;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  left:50%;
+  transform:translateX(-50%);
+  padding:7px 16px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(11,10,10,.85);
+  color:var(--muted);
+  font:inherit;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  cursor:pointer;
+  opacity:.5;
+  transition:opacity .3s,border-color .3s,box-shadow .3s,color .3s;
 }
-#tiny:hover,#tiny:focus-visible{opacity:1; color:var(--text); border-color:var(--blood); box-shadow:0 0 14px rgba(161,18,27,.5); outline:none}
 
-/* Fenêtres (coffre + secret) */
-.overlay{position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.94)}
-.overlay.open{display:flex; animation:fade .6s}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.panel{width:100%; max-width:380px; text-align:center}
-.panel h2{font-family:"IM Fell English",Georgia,serif; font-weight:400; font-size:1.8rem; margin:0 0 6px; color:var(--text)}
-.panel p.sub{color:var(--muted); margin:0 0 24px; font-size:.95rem}
-
-.dots{display:flex; justify-content:center; gap:14px; margin-bottom:26px}
-.dot{width:14px; height:14px; border-radius:50%; border:2px solid var(--blood-dim); transition:.2s}
-.dot.on{background:var(--blood); border-color:var(--blood); box-shadow:0 0 10px var(--blood)}
-.pad{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:290px; margin:0 auto}
-.pad button{
-  aspect-ratio:1; border-radius:50%; border:1px solid var(--line); background:var(--surface);
-  color:var(--text); font:inherit; font-size:1.4rem; cursor:pointer;
-  transition:transform .12s, border-color .2s, box-shadow .2s;
+#tiny:hover,#tiny:focus-visible {
+  opacity:1;
+  color:var(--text);
+  border-color:var(--blood);
+  box-shadow:0 0 14px rgba(161,18,27,.5);
+  outline:none;
 }
-.pad button:hover{border-color:var(--blood); box-shadow:0 0 12px rgba(161,18,27,.35)}
-.pad button:active{transform:scale(.9)}
-.pad button:focus-visible{outline:2px solid var(--blood); outline-offset:3px}
-.pad .ghost{background:none; border-color:transparent; color:var(--muted); font-size:1.1rem}
-#msg{min-height:1.6em; margin-top:22px; color:var(--muted); font-size:.95rem}
-.shake{animation:shake .4s}
-@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 
-.pill{margin-top:26px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--muted); padding:11px 24px; font:inherit; cursor:pointer; transition:.2s}
-.pill:hover,.pill:focus-visible{border-color:var(--blood); color:var(--text); outline:none}
+/* Fenêtres */
+.overlay {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(0,0,0,.94);
+}
+
+.overlay.open {
+  display:flex;
+  animation:fade .6s;
+}
+
+@keyframes fade {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+
+.panel {
+  width:100%;
+  max-width:380px;
+  text-align:center;
+}
+
+.panel h2 {
+  font-family:"IM Fell English",Georgia,serif;
+  font-weight:400;
+  font-size:1.8rem;
+  margin:0 0 6px;
+  color:var(--text);
+}
+
+.panel p.sub {
+  color:var(--muted);
+  margin:0 0 24px;
+  font-size:.95rem;
+}
+
+.dots {
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin-bottom:26px;
+}
+
+.dot {
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  border:2px solid var(--blood-dim);
+  transition:.2s;
+}
+
+.dot.on {
+  background:var(--blood);
+  border-color:var(--blood);
+  box-shadow:0 0 10px var(--blood);
+}
+
+.pad {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  max-width:290px;
+  margin:0 auto;
+}
+
+.pad button {
+  aspect-ratio:1;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--text);
+  font:inherit;
+  font-size:1.4rem;
+  cursor:pointer;
+  transition:transform .12s,border-color .2s,box-shadow .2s;
+}
+
+.pad button:hover {
+  border-color:var(--blood);
+  box-shadow:0 0 12px rgba(161,18,27,.35);
+}
+
+.pad button:active { transform:scale(.9); }
+
+.pad button:focus-visible {
+  outline:2px solid var(--blood);
+  outline-offset:3px;
+}
+
+.pad .ghost {
+  background:none;
+  border-color:transparent;
+  color:var(--muted);
+  font-size:1.1rem;
+}
+
+#msg {
+  min-height:1.6em;
+  margin-top:22px;
+  color:var(--muted);
+  font-size:.95rem;
+}
+
+.shake { animation:shake .4s; }
+
+@keyframes shake {
+  20%,60% { transform:translateX(-8px); }
+  40%,80% { transform:translateX(8px); }
+}
+
+.pill {
+  margin-top:26px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+  padding:11px 24px;
+  font:inherit;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.pill:hover,.pill:focus-visible {
+  border-color:var(--blood);
+  color:var(--text);
+  outline:none;
+}
 
 /* Message secret */
-#secret .panel{max-width:520px; text-align:left}
-#letter{font-size:clamp(1rem,3.6vw,1.2rem); line-height:1.8; min-height:12em; white-space:pre-wrap}
-#letter .red{color:var(--blood)}
-#letter .caret{display:inline-block; width:.6em; background:var(--blood); animation:blinkc 1s steps(2) infinite}
-@keyframes blinkc{50%{opacity:0}}
-#pic{display:none; margin-top:22px}
-#pic img,#pic svg{width:100%; height:auto; display:block; border-radius:14px; border:1px solid var(--line); animation:flicker 4s infinite}
+#secret .panel {
+  max-width:520px;
+  text-align:left;
+}
 
-@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+#letter {
+  font-size:clamp(1rem,3.6vw,1.2rem);
+  line-height:1.8;
+  min-height:12em;
+  white-space:pre-wrap;
+}
+
+#letter .red { color:var(--blood); }
+
+#letter .caret {
+  display:inline-block;
+  width:.6em;
+  background:var(--blood);
+  animation:blinkc 1s steps(2) infinite;
+}
+
+@keyframes blinkc {
+  50% { opacity:0; }
+}
+
+#pic {
+  display:none;
+  margin-top:22px;
+}
+
+#pic img,#pic svg {
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:14px;
+  border:1px solid var(--line);
+  animation:flicker 4s infinite;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    animation:none!important;
+    transition:none!important;
+  }
+}
 </style>
 </head>
+
 <body>
 
 <canvas id="vhs" aria-hidden="true"></canvas>
 
-<!-- Écran d'accueil : rien à faire -->
+<!-- Écran d'accueil -->
 <div id="scene">
+
+  <!-- Nouveau visage -->
   <svg id="eyes" viewBox="0 0 260 300" aria-hidden="true">
 
-  <defs>
-    <radialGradient id="faceGradient">
-      <stop offset="0%" stop-color="#161616"/>
-      <stop offset="65%" stop-color="#080808"/>
-      <stop offset="100%" stop-color="#000000"/>
-    </radialGradient>
+    <defs>
 
-    <filter id="eyeGlow">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+      <radialGradient id="faceGradient">
+        <stop offset="0%" stop-color="#161616"/>
+        <stop offset="65%" stop-color="#080808"/>
+        <stop offset="100%" stop-color="#000000"/>
+      </radialGradient>
 
-    <filter id="noise">
-      <feTurbulence
-        type="fractalNoise"
-        baseFrequency=".8"
-        numOctaves="3"
-        seed="8"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
+      <filter id="eyeGlow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
 
-    <clipPath id="silhouette">
-      <path d="
+      <filter id="noise">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency=".8"
+          numOctaves="3"
+          seed="8"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+
+      <clipPath id="silhouette">
+        <path d="
+          M130 8
+          C65 5 35 65 30 130
+          C18 205 8 250 0 300
+          L260 300
+          C252 250 242 205 230 130
+          C225 65 195 5 130 8Z"/>
+      </clipPath>
+
+    </defs>
+
+    <g id="face">
+
+      <!-- Silhouette extérieure -->
+      <path class="hood" d="
         M130 8
         C65 5 35 65 30 130
         C18 205 8 250 0 300
         L260 300
         C252 250 242 205 230 130
         C225 65 195 5 130 8Z"/>
-    </clipPath>
-  </defs>
 
-  <g id="face">
+      <!-- Visage presque invisible -->
+      <path class="skin" fill="url(#faceGradient)" d="
+        M62 105
+        C60 55 95 35 130 35
+        C165 35 200 55 198 105
+        C200 175 180 230 130 245
+        C80 230 60 175 62 105Z"/>
 
-    <!-- Silhouette extérieure -->
-    <path class="hood" d="
-      M130 8
-      C65 5 35 65 30 130
-      C18 205 8 250 0 300
-      L260 300
-      C252 250 242 205 230 130
-      C225 65 195 5 130 8Z"/>
+      <!-- Ombre du haut du visage -->
+      <path class="shadow" d="
+        M55 105
+        C60 35 95 25 130 25
+        C165 25 200 35 205 105
+        C175 82 85 82 55 105Z"/>
 
-    <!-- Visage presque entièrement dans l'ombre -->
-    <path class="skin" fill="url(#faceGradient)" d="
-      M62 105
-      C60 55 95 35 130 35
-      C165 35 200 55 198 105
-      C200 175 180 230 130 245
-      C80 230 60 175 62 105Z"/>
+      <!-- Yeux circulaires -->
+      <circle class="eye-ring" cx="91" cy="142" r="7"/>
+      <circle class="eye-ring" cx="169" cy="142" r="7"/>
 
-    <!-- Ombre du haut du visage -->
-    <path class="shadow" d="
-      M55 105
-      C60 35 95 25 130 25
-      C165 25 200 35 205 105
-      C175 82 85 82 55 105Z"/>
+      <circle class="i" id="iris1" cx="91" cy="142" r="3"/>
+      <circle class="i" id="iris2" cx="169" cy="142" r="3"/>
 
-    <!-- Yeux circulaires -->
-    <circle class="eye-ring" cx="91" cy="142" r="7"/>
-    <circle class="eye-ring" cx="169" cy="142" r="7"/>
+      <circle class="p" id="pupil1" cx="91" cy="142" r="1.5"/>
+      <circle class="p" id="pupil2" cx="169" cy="142" r="1.5"/>
 
-    <circle class="i" id="iris1" cx="91" cy="142" r="3"/>
-    <circle class="i" id="iris2" cx="169" cy="142" r="3"/>
+      <!-- Ombre du nez et de la bouche -->
+      <path d="M130 150 Q124 178 130 185"
+        stroke="#020202"
+        stroke-width="8"
+        fill="none"
+        opacity=".8"/>
 
-    <circle class="p" id="pupil1" cx="91" cy="142" r="1.5"/>
-    <circle class="p" id="pupil2" cx="169" cy="142" r="1.5"/>
+      <path d="M110 210 Q130 215 150 210"
+        stroke="#020202"
+        stroke-width="5"
+        fill="none"
+        opacity=".7"/>
 
-    <!-- Ombre du nez et de la bouche -->
-    <path d="M130 150 Q124 178 130 185"
-      stroke="#020202" stroke-width="8" fill="none" opacity=".8"/>
+      <!-- Texture granuleuse -->
+      <rect
+        class="grain"
+        x="0"
+        y="0"
+        width="260"
+        height="300"
+        filter="url(#noise)"
+        clip-path="url(#silhouette)"/>
 
-    <path d="M110 210 Q130 215 150 210"
-      stroke="#020202" stroke-width="5" fill="none" opacity=".7"/>
+    </g>
+  </svg>
 
-    <!-- Texture granuleuse -->
-    <rect class="grain"
-      x="0" y="0" width="260" height="300"
-      filter="url(#noise)"
-      clip-path="url(#silhouette)"/>
-
-  </g>
-</svg>
   <p id="whisper" role="status"></p>
+
 </div>
 
-<button id="tiny" type="button">Modérateur</button>
+<!-- Bouton secret -->
+<button id="tiny" type="button">Administration</button>
 
 <!-- Le coffre -->
 <div class="overlay" id="vault" role="dialog" aria-modal="true" aria-label="Verrou">
+
   <div class="panel">
+
     <h2>Tu n’aurais pas dû.</h2>
+
     <p class="sub">Quatre chiffres. Pas un de plus.</p>
-    <div class="dots" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+    <div class="dots" id="dots">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+
     <div class="pad" id="pad"></div>
+
     <div id="msg" role="status"></div>
+
     <button class="pill" id="closeVault" type="button">Fuir</button>
+
   </div>
 </div>
 
 <!-- Le secret -->
 <div class="overlay" id="secret" role="dialog" aria-modal="true" aria-label="Message caché">
+
   <div class="panel">
+
     <div id="letter"></div>
+
     <div id="pic"></div>
+
     <button class="pill" id="closeSecret" type="button">Refermer</button>
+
   </div>
 </div>
 
 <script>
 (function(){
+
   /* ====== À PERSONNALISER ====== */
+
   var CODE = "1234";
 
-  var WHISPERS = ["Tu n’as rien à faire ici.", "Je te vois.", "Pars.", "Tu n’es pas seul."];
+  var WHISPERS = [
+    "Tu n’as rien à faire ici.",
+    "Je te vois.",
+    "Pars.",
+    "Tu n’es pas seul."
+  ];
 
   // Ligne vide = pause. [[mot]] = mot en rouge.
   var LETTER = [
@@ -295,250 +570,578 @@ body::after{
     "Compte les yeux. Il en [[manque]] un."
   ];
 
-  // Image optionnelle dans le secret (ex : "scene.jpg"). Laisse "" pour l'œil dessiné.
+  // Image optionnelle dans le secret.
   var IMAGE_SRC = "";
 
   // Infos affichées sur la fausse caméra
   var CAM_LABEL = "CAM 03";
-  var CAM_DATE  = "14 MAR 1994";
-  var CAM_START = [3, 12, 40];   // heure de départ du compteur : h, min, s
+  var CAM_DATE = "14 MAR 1994";
+  var CAM_START = [3,12,40];
+
   /* ============================= */
 
-  var $ = function(id){return document.getElementById(id)};
+  var $ = function(id){
+    return document.getElementById(id);
+  };
 
   /* --- Messages inquiétants --- */
-  var wi = 0, whisper = $("whisper");
+
+  var wi = 0;
+  var whisper = $("whisper");
+
   function nextWhisper(){
+
     whisper.classList.add("hide");
+
     setTimeout(function(){
-      whisper.textContent = WHISPERS[wi % WHISPERS.length]; wi++;
+
+      whisper.textContent = WHISPERS[wi % WHISPERS.length];
+      wi++;
+
       whisper.classList.remove("hide");
-    }, 800);
+
+    },800);
   }
-  setTimeout(function(){ whisper.textContent = WHISPERS[0]; wi = 1; }, 1200);
-  setInterval(nextWhisper, 6000);
-  setTimeout(function(){ $("eyes").classList.add("on"); }, 100);
+
+  setTimeout(function(){
+    whisper.textContent = WHISPERS[0];
+    wi = 1;
+  },1200);
+
+  setInterval(nextWhisper,6000);
+
+  setTimeout(function(){
+    $("eyes").classList.add("on");
+  },100);
 
   /* --- Les yeux suivent le curseur / le doigt --- */
+
   var eyes = [
-    {cx:75,  iris:$("iris1"), pupil:$("pupil1")},
-    {cx:185, iris:$("iris2"), pupil:$("pupil2")}
+    {cx:91,cy:142,iris:$("iris1"),pupil:$("pupil1")},
+    {cx:169,cy:142,iris:$("iris2"),pupil:$("pupil2")}
   ];
-  function look(x, y){
+
+  function look(x,y){
+
     var r = $("eyes").getBoundingClientRect();
+
     eyes.forEach(function(e){
-      var ex = r.left + (e.cx/260)*r.width, ey = r.top + (88/180)*r.height;
-      var a = Math.atan2(y-ey, x-ex), d = Math.min(14, Math.hypot(x-ex, y-ey)/12);
-      var dx = Math.cos(a)*d, dy = Math.sin(a)*d*0.5;
-      e.iris.setAttribute("cx", e.cx+dx);  e.iris.setAttribute("cy", 88+dy);
-      e.pupil.setAttribute("cx", e.cx+dx*1.1); e.pupil.setAttribute("cy", 88+dy*1.1);
+
+      var ex = r.left + (e.cx/260)*r.width;
+      var ey = r.top + (e.cy/300)*r.height;
+
+      var a = Math.atan2(y-ey,x-ex);
+      var d = Math.min(7,Math.hypot(x-ex,y-ey)/25);
+
+      var dx = Math.cos(a)*d;
+      var dy = Math.sin(a)*d*.5;
+
+      e.iris.setAttribute("cx",e.cx+dx);
+      e.iris.setAttribute("cy",e.cy+dy);
+
+      e.pupil.setAttribute("cx",e.cx+dx*1.1);
+      e.pupil.setAttribute("cy",e.cy+dy*1.1);
+
     });
   }
-  window.addEventListener("mousemove", function(ev){look(ev.clientX, ev.clientY)});
-  window.addEventListener("touchmove", function(ev){var t=ev.touches[0]; look(t.clientX, t.clientY)}, {passive:true});
+
+  window.addEventListener("mousemove",function(ev){
+    look(ev.clientX,ev.clientY);
+  });
+
+  window.addEventListener("touchmove",function(ev){
+    var t = ev.touches[0];
+    look(t.clientX,t.clientY);
+  },{passive:true});
 
   /* ================= FAUSSE VIDÉO VHS ================= */
-  var cv = $("vhs"), cx = cv.getContext("2d"), W = 0, H = 0;
+
+  var cv = $("vhs");
+  var cx = cv.getContext("2d");
+  var W = 0;
+  var H = 0;
+
   var people = [
-    {x:.16, s:.85, sit:true,  ph:1.2},
-    {x:.33, s:.95, sit:true,  ph:3.1},
-    {x:.50, s:1.0, sit:false, ph:0.4},   // celui qui reste debout, face caméra
-    {x:.68, s:.9,  sit:true,  ph:5.0},
-    {x:.85, s:1.0, sit:true,  ph:2.2}
+    {x:.16,s:.85,sit:true,ph:1.2},
+    {x:.33,s:.95,sit:true,ph:3.1},
+    {x:.50,s:1.0,sit:false,ph:0.4},
+    {x:.68,s:.9,sit:true,ph:5.0},
+    {x:.85,s:1.0,sit:true,ph:2.2}
   ];
+
   var glitchUntil = 0;
 
   function size(){
+
     var s = 3;
-    W = Math.max(120, Math.floor(innerWidth / s));
-    H = Math.max(160, Math.floor(innerHeight / s));
-    cv.width = W; cv.height = H;
+
+    W = Math.max(120,Math.floor(innerWidth/s));
+    H = Math.max(160,Math.floor(innerHeight/s));
+
+    cv.width = W;
+    cv.height = H;
   }
 
-  function person(p, t){
-    var u = H*.15*p.s, fx = p.x*W + Math.sin(t/1300 + p.ph)*u*.06, fy = H*.78;
+  function person(p,t){
+
+    var u = H*.15*p.s;
+    var fx = p.x*W + Math.sin(t/1300+p.ph)*u*.06;
+    var fy = H*.78;
+
     cx.fillStyle = "#040504";
-    if (p.sit){
-      cx.beginPath(); cx.ellipse(fx, fy-u*.8, u*.75, u*.9, 0, 0, 7); cx.fill();
-      cx.beginPath(); cx.arc(fx + Math.sin(t/2000 + p.ph)*u*.15, fy-u*1.85 + Math.sin(t/900 + p.ph)*u*.03, u*.38, 0, 7); cx.fill();
-    } else {
-      var hy = fy - u*3.1;
+
+    if(p.sit){
+
       cx.beginPath();
-      cx.moveTo(fx-u*.7, fy); cx.lineTo(fx-u*.55, hy+u*.55); cx.lineTo(fx+u*.55, hy+u*.55); cx.lineTo(fx+u*.7, fy);
-      cx.closePath(); cx.fill();
-      cx.beginPath(); cx.arc(fx, hy, u*.4, 0, 7); cx.fill();
-      cx.fillStyle = "rgba(190,200,190,.10)";          // visage pâle, immobile
-      cx.beginPath(); cx.ellipse(fx, hy+u*.02, u*.26, u*.33, 0, 0, 7); cx.fill();
+      cx.ellipse(fx,fy-u*.8,u*.75,u*.9,0,0,7);
+      cx.fill();
+
+      cx.beginPath();
+      cx.arc(
+        fx+Math.sin(t/2000+p.ph)*u*.15,
+        fy-u*1.85+Math.sin(t/900+p.ph)*u*.03,
+        u*.38,0,7
+      );
+      cx.fill();
+
+    }else{
+
+      var hy = fy-u*3.1;
+
+      cx.beginPath();
+      cx.moveTo(fx-u*.7,fy);
+      cx.lineTo(fx-u*.55,hy+u*.55);
+      cx.lineTo(fx+u*.55,hy+u*.55);
+      cx.lineTo(fx+u*.7,fy);
+      cx.closePath();
+      cx.fill();
+
+      cx.beginPath();
+      cx.arc(fx,hy,u*.4,0,7);
+      cx.fill();
+
+      cx.fillStyle = "rgba(190,200,190,.10)";
+      cx.beginPath();
+      cx.ellipse(fx,hy+u*.02,u*.26,u*.33,0,0,7);
+      cx.fill();
     }
   }
 
-  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function pad2(n){
+    return (n<10?"0":"")+n;
+  }
 
   function frame(t){
-    var flick = .04*Math.sin(t/90) + (Math.random() < .04 ? .08 : 0);
+
+    var flick = .04*Math.sin(t/90)+(Math.random()<.04?.08:0);
 
     // Pièce
-    var g = cx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#0c110e"); g.addColorStop(.75, "#1a211c");
-    g.addColorStop(.76, "#0a0d0b"); g.addColorStop(1, "#050706");
-    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    var g = cx.createLinearGradient(0,0,0,H);
+
+    g.addColorStop(0,"#0c110e");
+    g.addColorStop(.75,"#1a211c");
+    g.addColorStop(.76,"#0a0d0b");
+    g.addColorStop(1,"#050706");
+
+    cx.fillStyle = g;
+    cx.fillRect(0,0,W,H);
 
     // Lampe au plafond
-    var lg = cx.createRadialGradient(W*.5, 0, 0, W*.5, 0, H*.95);
-    lg.addColorStop(0, "rgba(170,190,170," + (.24 + flick) + ")");
-    lg.addColorStop(1, "rgba(0,0,0,0)");
-    cx.fillStyle = lg; cx.fillRect(0, 0, W, H);
+    var lg = cx.createRadialGradient(W*.5,0,0,W*.5,0,H*.95);
+
+    lg.addColorStop(0,"rgba(170,190,170,"+(.24+flick)+")");
+    lg.addColorStop(1,"rgba(0,0,0,0)");
+
+    cx.fillStyle = lg;
+    cx.fillRect(0,0,W,H);
 
     // Personnes enfermées
-    people.forEach(function(p){ person(p, t); });
+    people.forEach(function(p){
+      person(p,t);
+    });
 
-    // Barreaux au premier plan
-    var n = Math.max(6, Math.round(W/22));
-    for (var i = 0; i < n; i++){
-      var bx = (i + .5) * W / n;
-      cx.fillStyle = "#030403"; cx.fillRect(bx - 1.5, 0, 3, H);
-      cx.fillStyle = "rgba(150,170,150,.08)"; cx.fillRect(bx + 1.5, 0, 1, H);
+    // Barreaux
+    var n = Math.max(6,Math.round(W/22));
+
+    for(var i=0;i<n;i++){
+
+      var bx = (i+.5)*W/n;
+
+      cx.fillStyle = "#030403";
+      cx.fillRect(bx-1.5,0,3,H);
+
+      cx.fillStyle = "rgba(150,170,150,.08)";
+      cx.fillRect(bx+1.5,0,1,H);
     }
-    cx.fillStyle = "#030403"; cx.fillRect(0, H*.1, W, 3);
+
+    cx.fillStyle = "#030403";
+    cx.fillRect(0,H*.1,W,3);
 
     // Bruit de bande
     cx.fillStyle = "rgba(200,220,200,.2)";
-    var dots = Math.floor(W*H/90);
-    for (var k = 0; k < dots; k++) cx.fillRect(Math.random()*W, Math.random()*H, 1, 1);
 
-    // Bande de tracking qui descend + décalage
-    var bh = Math.max(6, Math.floor(H*.06));
-    var ty = Math.floor((t/14) % (H + 40)) - 20;
-    if (ty >= 0 && ty + bh <= H){
-      var dx = (Math.random() < .5 ? -1 : 1) * (3 + Math.random()*7);
-      cx.drawImage(cv, 0, ty, W, bh, dx, ty, W, bh);
-      cx.fillStyle = "rgba(210,230,210,.28)"; cx.fillRect(0, ty + bh, W, 1);
+    var dots = Math.floor(W*H/90);
+
+    for(var k=0;k<dots;k++){
+      cx.fillRect(Math.random()*W,Math.random()*H,1,1);
     }
 
-    // Saute d'image occasionnelle
-    if (t > glitchUntil && Math.random() < .015) glitchUntil = t + 220;
-    if (t < glitchUntil){
-      var gy = Math.floor(Math.random()*H*.7), gh = Math.floor(H*.15);
-      cx.drawImage(cv, 0, gy, W, gh, (Math.random()-.5)*W*.2, gy, W, gh);
-      cx.fillStyle = "rgba(220,240,220,.12)"; cx.fillRect(0, gy, W, gh);
+    // Bande de tracking
+    var bh = Math.max(6,Math.floor(H*.06));
+    var ty = Math.floor((t/14)%(H+40))-20;
+
+    if(ty>=0&&ty+bh<=H){
+
+      var dx = (Math.random()<.5?-1:1)*(3+Math.random()*7);
+
+      cx.drawImage(cv,0,ty,W,bh,dx,ty,W,bh);
+
+      cx.fillStyle = "rgba(210,230,210,.28)";
+      cx.fillRect(0,ty+bh,W,1);
+    }
+
+    // Saute d'image
+    if(t>glitchUntil&&Math.random()<.015){
+      glitchUntil = t+220;
+    }
+
+    if(t<glitchUntil){
+
+      var gy = Math.floor(Math.random()*H*.7);
+      var gh = Math.floor(H*.15);
+
+      cx.drawImage(
+        cv,0,gy,W,gh,
+        (Math.random()-.5)*W*.2,gy,W,gh
+      );
+
+      cx.fillStyle = "rgba(220,240,220,.12)";
+      cx.fillRect(0,gy,W,gh);
     }
 
     // Texte caméra
-    var fs = Math.max(9, Math.round(H/20));
-    cx.font = fs + "px 'Courier New',monospace"; cx.textBaseline = "top";
+    var fs = Math.max(9,Math.round(H/20));
+
+    cx.font = fs+"px 'Courier New',monospace";
+    cx.textBaseline = "top";
+
     var pad = 6;
-    if (Math.floor(t/600) % 2 === 0){
-      cx.fillStyle = "#d02a2a"; cx.beginPath(); cx.arc(pad + fs*.4, pad + fs*.5, fs*.32, 0, 7); cx.fill();
+
+    if(Math.floor(t/600)%2===0){
+
+      cx.fillStyle = "#d02a2a";
+      cx.beginPath();
+      cx.arc(pad+fs*.4,pad+fs*.5,fs*.32,0,7);
+      cx.fill();
     }
+
     cx.fillStyle = "rgba(225,235,225,.85)";
-    cx.fillText("REC", pad + fs, pad);
-    cx.textAlign = "right"; cx.fillText(CAM_LABEL, W - pad, pad);
-    var sec = Math.floor(t/1000) + CAM_START[0]*3600 + CAM_START[1]*60 + CAM_START[2];
-    var tc = pad2(Math.floor(sec/3600)%24) + ":" + pad2(Math.floor(sec/60)%60) + ":" + pad2(sec%60);
+
+    cx.fillText("REC",pad+fs,pad);
+
+    cx.textAlign = "right";
+    cx.fillText(CAM_LABEL,W-pad,pad);
+
+    var sec = Math.floor(t/1000)
+      +CAM_START[0]*3600
+      +CAM_START[1]*60
+      +CAM_START[2];
+
+    var tc =
+      pad2(Math.floor(sec/3600)%24)+":"+
+      pad2(Math.floor(sec/60)%60)+":"+
+      pad2(sec%60);
+
     cx.textAlign = "left";
-    cx.fillText(CAM_DATE, pad, H - pad - fs*2.2);
-    cx.fillText(tc, pad, H - pad - fs*1.1);
-    cx.textAlign = "right"; cx.fillText("SP", W - pad, H - pad - fs*1.1);
+
+    cx.fillText(CAM_DATE,pad,H-pad-fs*2.2);
+    cx.fillText(tc,pad,H-pad-fs*1.1);
+
+    cx.textAlign = "right";
+    cx.fillText("SP",W-pad,H-pad-fs*1.1);
+
     cx.textAlign = "left";
   }
 
-  var last = 0, reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var last = 0;
+  var reduced = window.matchMedia &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   function loop(t){
-    if (t - last > 66){ last = t; frame(t); }   // ~15 images/s, effet cassette
+
+    if(t-last>66){
+      last = t;
+      frame(t);
+    }
+
     requestAnimationFrame(loop);
   }
-  size(); frame(0);
-  if (!reduced) requestAnimationFrame(loop);
-  window.addEventListener("resize", function(){ size(); frame(performance.now()); });
-  /* ==================================================== */
+
+  size();
+  frame(0);
+
+  if(!reduced){
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize",function(){
+    size();
+    frame(performance.now());
+  });
+
+  /* ================================================ */
 
   /* --- Ouverture / fermeture des fenêtres --- */
-  function open(id){ $(id).classList.add("open"); }
-  function close(id){ $(id).classList.remove("open"); }
-  $("tiny").addEventListener("click", function(){ reset(); open("vault"); });
-  $("closeVault").addEventListener("click", function(){ close("vault"); });
-  $("closeSecret").addEventListener("click", function(){ close("secret"); });
+
+  function open(id){
+    $(id).classList.add("open");
+  }
+
+  function close(id){
+    $(id).classList.remove("open");
+  }
+
+  $("tiny").addEventListener("click",function(){
+    reset();
+    open("vault");
+  });
+
+  $("closeVault").addEventListener("click",function(){
+    close("vault");
+  });
+
+  $("closeSecret").addEventListener("click",function(){
+    close("secret");
+  });
 
   /* --- Clavier --- */
-  var entered = "", dotEls = document.querySelectorAll(".dot"), msg = $("msg"), pad = $("pad");
-  var keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+
+  var entered = "";
+  var dotEls = document.querySelectorAll(".dot");
+  var msg = $("msg");
+  var pad = $("pad");
+
+  var keys = [
+    "1","2","3",
+    "4","5","6",
+    "7","8","9",
+    "C","0","⌫"
+  ];
+
   keys.forEach(function(k){
+
     var b = document.createElement("button");
-    b.type = "button"; b.textContent = k;
-    if (k==="C"||k==="⌫") b.className = "ghost";
-    b.setAttribute("aria-label", k==="C"?"Effacer tout":k==="⌫"?"Supprimer":"Chiffre "+k);
-    b.addEventListener("click", function(){ press(k); });
+
+    b.type = "button";
+    b.textContent = k;
+
+    if(k==="C"||k==="⌫"){
+      b.className = "ghost";
+    }
+
+    b.setAttribute(
+      "aria-label",
+      k==="C"?"Effacer tout":
+      k==="⌫"?"Supprimer":
+      "Chiffre "+k
+    );
+
+    b.addEventListener("click",function(){
+      press(k);
+    });
+
     pad.appendChild(b);
   });
-  function render(){ dotEls.forEach(function(d,i){ d.classList.toggle("on", i < entered.length); }); }
-  function reset(){ entered = ""; msg.textContent = ""; render(); }
+
+  function render(){
+
+    dotEls.forEach(function(d,i){
+      d.classList.toggle("on",i<entered.length);
+    });
+  }
+
+  function reset(){
+
+    entered = "";
+    msg.textContent = "";
+    render();
+  }
+
   function press(k){
-    if (k==="C") entered = "";
-    else if (k==="⌫") entered = entered.slice(0,-1);
-    else if (entered.length < 4) entered += k;
-    msg.textContent = ""; render();
-    if (entered.length === 4){
-      if (entered === CODE){
-        msg.style.color = "var(--blood)"; msg.textContent = "…";
-        setTimeout(function(){ close("vault"); reset(); revealSecret(); }, 600);
-      } else {
-        msg.style.color = "var(--muted)"; msg.textContent = "Non.";
-        var d = $("dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
-        setTimeout(function(){ entered = ""; render(); }, 450);
+
+    if(k==="C"){
+      entered = "";
+    }
+    else if(k==="⌫"){
+      entered = entered.slice(0,-1);
+    }
+    else if(entered.length<4){
+      entered += k;
+    }
+
+    msg.textContent = "";
+    render();
+
+    if(entered.length===4){
+
+      if(entered===CODE){
+
+        msg.style.color = "var(--blood)";
+        msg.textContent = "…";
+
+        setTimeout(function(){
+
+          close("vault");
+          reset();
+          revealSecret();
+
+        },600);
+
+      }else{
+
+        msg.style.color = "var(--muted)";
+        msg.textContent = "Non.";
+
+        var d = $("dots");
+
+        d.classList.remove("shake");
+        void d.offsetWidth;
+        d.classList.add("shake");
+
+        setTimeout(function(){
+          entered = "";
+          render();
+        },450);
       }
     }
   }
-  document.addEventListener("keydown", function(e){
-    if (e.key === "Escape"){ close("vault"); close("secret"); return; }
-    if (!$("vault").classList.contains("open")) return;
-    if (/^[0-9]$/.test(e.key)) press(e.key);
-    else if (e.key === "Backspace") press("⌫");
+
+  document.addEventListener("keydown",function(e){
+
+    if(e.key==="Escape"){
+      close("vault");
+      close("secret");
+      return;
+    }
+
+    if(!$("vault").classList.contains("open")){
+      return;
+    }
+
+    if(/^[0-9]$/.test(e.key)){
+      press(e.key);
+    }
+    else if(e.key==="Backspace"){
+      press("⌫");
+    }
   });
 
   /* --- Message secret écrit lettre par lettre --- */
+
   var typing = null;
+
   function revealSecret(){
+
     open("secret");
-    var el = $("letter"), pic = $("pic");
-    el.innerHTML = ""; pic.style.display = "none"; pic.innerHTML = "";
-    var text = LETTER.join("\n"), i = 0, html = "", red = false;
+
+    var el = $("letter");
+    var pic = $("pic");
+
+    el.innerHTML = "";
+    pic.style.display = "none";
+    pic.innerHTML = "";
+
+    var text = LETTER.join("\n");
+    var i = 0;
+    var html = "";
+    var red = false;
+
     clearInterval(typing);
+
     typing = setInterval(function(){
-      if (text.substr(i,2) === "[["){ red = true; html += '<span class="red">'; i += 2; return; }
-      if (text.substr(i,2) === "]]"){ red = false; html += "</span>"; i += 2; return; }
-      if (i >= text.length){
+
+      if(text.substr(i,2)==="[["){
+        red = true;
+        html += '<span class="red">';
+        i += 2;
+        return;
+      }
+
+      if(text.substr(i,2)==="]]"){
+        red = false;
+        html += "</span>";
+        i += 2;
+        return;
+      }
+
+      if(i>=text.length){
+
         clearInterval(typing);
-        el.innerHTML = html + (red ? "</span>" : "");
+
+        el.innerHTML = html+(red?"</span>":"");
+
         showPicture();
         return;
       }
-      html += text.charAt(i) === "\n" ? "\n" : text.charAt(i).replace("<","&lt;");
+
+      html += text.charAt(i)==="\n"
+        ? "\n"
+        : text.charAt(i).replace("<","&lt;");
+
       i++;
-      el.innerHTML = html + (red ? "</span>" : "") + '<span class="caret"> </span>';
-    }, 55);
+
+      el.innerHTML = html+
+        (red?"</span>":"")+
+        '<span class="caret"> </span>';
+
+    },55);
   }
 
   function showPicture(){
+
     var pic = $("pic");
-    if (IMAGE_SRC){
+
+    if(IMAGE_SRC){
+
       var img = new Image();
+
       img.alt = "";
-      img.onload = function(){ pic.innerHTML = ""; pic.appendChild(img); pic.style.display = "block"; };
-      img.onerror = function(){ pic.innerHTML = '<p style="color:var(--blood)">Image introuvable : ' + IMAGE_SRC + '</p>'; pic.style.display = "block"; };
+
+      img.onload = function(){
+
+        pic.innerHTML = "";
+        pic.appendChild(img);
+        pic.style.display = "block";
+      };
+
+      img.onerror = function(){
+
+        pic.innerHTML =
+          '<p style="color:var(--blood)">Image introuvable : '+
+          IMAGE_SRC+'</p>';
+
+        pic.style.display = "block";
+      };
+
       img.src = IMAGE_SRC;
-    } else {
+
+    }else{
+
       pic.innerHTML =
-        '<svg viewBox="0 0 400 220" role="img" aria-label="Un œil grand ouvert">' +
-        '<rect width="400" height="220" fill="#070303"/>' +
-        '<path d="M20 110 Q200 -10 380 110 Q200 230 20 110Z" fill="#e9e2d8"/>' +
-        '<circle cx="200" cy="110" r="62" fill="#a1121b"/>' +
-        '<circle cx="200" cy="110" r="28" fill="#0a0000"/>' +
-        '<path d="M60 105 L110 108 M80 130 L125 122 M340 105 L290 108 M320 130 L275 122" stroke="#8a1018" stroke-width="2" fill="none"/>' +
+        '<svg viewBox="0 0 400 220" role="img" aria-label="Un œil grand ouvert">'+
+        '<rect width="400" height="220" fill="#070303"/>'+
+        '<path d="M20 110 Q200 -10 380 110 Q200 230 20 110Z" fill="#e9e2d8"/>'+
+        '<circle cx="200" cy="110" r="62" fill="#a1121b"/>'+
+        '<circle cx="200" cy="110" r="28" fill="#0a0000"/>'+
+        '<path d="M60 105 L110 108 M80 130 L125 122 M340 105 L290 108 M320 130 L275 122" stroke="#8a1018" stroke-width="2" fill="none"/>'+
         '</svg>';
+
       pic.style.display = "block";
     }
   }
+
 })();
 </script>
+
 </body>
 </html>

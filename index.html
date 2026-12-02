@@ -115,6 +115,185 @@ body.dark.incache #bar{display:flex}
 @keyframes blinkc{50%{opacity:0}}
 #secret .panel .pill{display:flex;margin:22px auto 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#face-image{opacity:1}}
+
+/* ===== Mise en page des règles ===== */
+
+#front main.wrap {
+  width: min(100% - 32px, 960px);
+  padding-top: 24px;
+  padding-bottom: 30px;
+}
+
+#front h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin-top: 48px;
+  margin-bottom: 12px;
+  letter-spacing: -0.035em;
+}
+
+#front .byline {
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--rule);
+  font-size: .85rem;
+}
+
+/* Blocs des deux jeux */
+.game-section {
+  position: relative;
+  margin: 38px 0;
+  padding: 30px clamp(18px, 4vw, 42px);
+  background: #faf8f2;
+  border: 1px solid #e3dccf;
+  border-radius: 5px;
+  box-shadow: 0 5px 18px rgba(65, 48, 30, .045);
+}
+
+/* En-têtes des jeux */
+.game-section > h2.g1 {
+  margin: 0 0 14px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #ded4c5;
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  color: #684c35;
+}
+
+.game-section > h2.g1::before {
+  display: block;
+  margin-bottom: 8px;
+  color: #a58b6b;
+  font-family: Georgia, serif;
+  font-size: .68rem;
+  font-weight: 400;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+
+.game-section.battle > h2.g1::before {
+  content: "PREMIER JEU · N° 01";
+}
+
+.game-section.tarot > h2.g1::before {
+  content: "SECOND JEU · N° 02";
+}
+
+/* Introduction */
+.game-section .lead {
+  max-width: 68ch;
+  margin: 0 0 30px;
+  font-size: 1.04rem;
+  line-height: 1.85;
+  color: #756b5e;
+}
+
+/* Sous-sections */
+.game-section h2.s:not(.g1) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 32px 0 12px;
+  font-size: 1.17rem;
+  color: #514638;
+}
+
+.game-section h2.s:not(.g1)::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5ded2;
+}
+
+.game-section p:not(.lead) {
+  line-height: 1.85;
+  margin: 10px 0 18px;
+}
+
+/* Étapes numérotées */
+.game-section .steps {
+  list-style: none;
+  counter-reset: rule-step;
+  padding: 0;
+  margin: 16px 0 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.game-section .steps li {
+  counter-increment: rule-step;
+  position: relative;
+  margin: 0;
+  padding: 14px 16px 14px 55px;
+  background: #f2eee6;
+  border: 1px solid #e8e0d4;
+  border-radius: 4px;
+  line-height: 1.75;
+}
+
+.game-section .steps li::before {
+  content: counter(rule-step, decimal-leading-zero);
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9a8061;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+/* Conseils */
+.game-section .tips {
+  list-style: none;
+  padding: 15px 20px;
+  margin: 14px 0 22px;
+  background: #f1ece2;
+  border-left: 3px solid #b69a75;
+  border-radius: 2px;
+}
+
+.game-section .tips li {
+  position: relative;
+  margin: 9px 0;
+  padding-left: 17px;
+  line-height: 1.7;
+}
+
+.game-section .tips li::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  color: #a58b6b;
+  font-size: .7rem;
+}
+
+/* Notes finales */
+#front .notes {
+  padding: 22px 4px 0;
+  margin-top: 35px;
+  line-height: 1.8;
+}
+
+/* Adaptation mobile */
+@media (max-width: 600px) {
+  #front main.wrap {
+    padding-top: 12px;
+  }
+
+  #front h1 {
+    margin-top: 32px;
+  }
+
+  .game-section {
+    margin: 26px 0;
+    padding: 23px 17px;
+  }
+
+  .game-section .steps li {
+    padding: 12px 12px 12px 45px;
+  }
+
+  .game-section .steps li::before {
+    left: 12px;
+  }
+}
 </style>
 </head>
 <body>
@@ -129,6 +308,7 @@ body.dark.incache #bar{display:flex}
   <main class="wrap">
     <h1>Règles de deux jeux de cartes</h1>
     <p class="byline">Texte rédigé par Jay A. Payton · modifié le 14 mars 1994 à 03h12</p>
+    <section class="game-section battle">
     <h2 class="s g1">Premier jeu : la bataille</h2>
     <p class="lead">La bataille est le plus simple des jeux de cartes. Il suffit de deux joueurs, d’un paquet et d’un peu de patience. Aucune réflexion n’est nécessaire : le hasard décide de tout.</p>
 
@@ -157,7 +337,9 @@ body.dark.incache #bar{display:flex}
       <li>Si une carte se retourne toute seule, posez-la face contre la table.</li>
       <li>Jouez dans une pièce éclairée. La variante « de la cave » n’est pas recommandée.</li>
     </ul>
-
+    </section>
+    
+    <section class="game-section tarot">
     <h2 class="s g1">Second jeu : le tarot (avec un jeu d’Épinal)</h2>
     <p class="lead">Le tarot se joue avec un paquet particulier de 78 cartes. Le jeu d’Épinal, gravé au siècle dernier, convient parfaitement. Voici la version à quatre joueurs, un contre trois, expliquée sans détour.</p>
 
@@ -187,6 +369,7 @@ body.dark.incache #bar{display:flex}
     <h2 class="s">Compter les points</h2>
     <p>Chaque bout et chaque roi valent 4,5 points, une dame 3,5, un cavalier 2,5, un valet 1,5 et toute autre carte 0,5. Le total du jeu est de 91 points. Le preneur doit atteindre 56 points avec aucun bout, 51 avec un bout, 41 avec deux bouts et 36 avec les trois. S’il y parvient, il a gagné ; sinon, il paie ses adversaires.</p>
     <p>Une partie de tarot se joue en plusieurs donnes. Le dernier pli est parfois le plus long. Si vous jouez le XXI, soyez prêt à ne pas le revoir.</p>
+    </section>
 
     <p class="notes">Notes. 1. Les règles ont été relues par le Cercle de Valmont. 2. Le paquet doit toujours rester complet. 3. Les règles du tarot ont été relues au sous-sol. 4. Pour ce que deviennent les cartes écartées, <a href="#bibliotheque" data-go="library">voir le registre</a>.</p>
   </main>

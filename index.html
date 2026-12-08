@@ -116,6 +116,25 @@ body.dark.incache #bar{display:flex}
 #secret .panel .pill{display:flex;margin:22px auto 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#face-image{opacity:1}}
 
+/* ===== Volet déployable à gauche ===== */
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:15;width:min(82vw,270px);transform:translateX(-100%);transition:transform .32s ease;background:#f6f0e4;border-right:1px solid #d9cdb6;box-shadow:none}
+#drawer.open{transform:none;box-shadow:6px 0 24px rgba(40,28,16,.18)}
+#dtab{position:absolute;left:100%;top:50%;transform:translateY(-50%);width:28px;height:76px;border:1px solid #cdb995;border-left:0;border-radius:0 14px 14px 0;background:#ead9b9;color:#7a6a52;font:inherit;font-size:1.2rem;line-height:1;cursor:pointer;opacity:.5;padding:0 0 3px;transition:opacity .25s,background .25s;touch-action:manipulation}
+#dtab:hover,#dtab:focus-visible{opacity:1;background:#f0e2c6;outline:none}
+#dtab span{display:inline-block;transition:transform .32s}
+#drawer.open #dtab span{transform:rotate(180deg)}
+.dcontent{height:100%;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top,0px)) 18px 22px calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;visibility:hidden;transition:visibility 0s .32s}
+#drawer.open .dcontent{visibility:visible;transition-delay:0s}
+.dtitle{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#a58b6b;margin-bottom:12px}
+.ditem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e5dcc8;font:inherit;font-size:1rem;color:#514638;padding:13px 4px;cursor:pointer;transition:color .2s,padding .2s}
+.ditem:hover,.ditem:focus-visible,.ditem.on{color:var(--accent);padding-left:10px;outline:none}
+.ditem.reg{color:#6e2a2f}.ditem.reg:hover,.ditem.reg:focus-visible,.ditem.reg.on{color:#8c1f26}
+#drawer #adm{margin-top:auto;align-self:flex-start;border-bottom:0;font-size:.7rem;color:#b9b3a7;opacity:.7;padding:10px 4px;min-height:40px;width:auto}
+#drawer #adm:hover,#drawer #adm:focus-visible{opacity:1;color:var(--ink);padding-left:4px}
+#dshade{position:fixed;inset:0;z-index:14;background:rgba(30,20,10,.28);opacity:0;pointer-events:none;transition:opacity .3s}
+#dshade.on{opacity:1;pointer-events:auto}
+body.dark #drawer,body.dark #dshade{display:none}
+
 /* ===== Mise en page des règles ===== */
 
 #front main.wrap {
@@ -299,6 +318,18 @@ body.dark.incache #bar{display:flex}
 <body>
 <div id="vhs-noise" aria-hidden="true"></div><div class="vig"></div><div class="scan"></div>
 
+<!-- ===== Volet de gauche ===== -->
+<div id="dshade"></div>
+<aside id="drawer" aria-label="Menu du site">
+  <button id="dtab" type="button" aria-expanded="false" aria-controls="dcontent" aria-label="Ouvrir le menu"><span>›</span></button>
+  <div class="dcontent" id="dcontent">
+    <div class="dtitle">Menu</div>
+    <button class="ditem on" type="button" data-go="front">Les règles</button>
+    <button class="ditem reg" type="button" data-go="library">Registre des cartes</button>
+    <button id="adm" class="ditem" type="button">Administration</button>
+  </div>
+</aside>
+
 <!-- ===== Site visible : règles de la bataille ===== -->
 <div class="view active" id="front">
   <header class="site"><div class="wrap">
@@ -370,11 +401,10 @@ body.dark.incache #bar{display:flex}
     <p>Une partie de tarot se joue en plusieurs donnes. Le dernier pli est parfois le plus long. Si vous jouez le XIII, soyez prêt à en assumer les conséquences.</p>
     </section>
 
-    <p class="notes">Notes. 1. Les règles ont été relues par le <strong>Cercle de Malvont</strong>. 2. Le paquet doit toujours rester complet. 3. Les règles du tarot ont été relues au sous-sol. 4. Pour ce que deviennent les cartes écartées, <a href="#bibliotheque" data-go="library">voir le registre</a>.</p>
+    <p class="notes">Notes. 1. Les règles ont été relues par le <strong>Cercle de Malvont</strong>. 2. Le paquet doit toujours rester complet. 3. Les règles du tarot ont été relues au sous-sol. 4. Les cartes écartées sont conservées ailleurs.</p>
   </main>
   <footer class="site"><div class="wrap">
     <span>© 1994 Jeux d’autrefois · Texte : Jay A. Payton · Visiteurs : - 1</span>
-    <button id="adm" type="button">Administration</button>
   </div></footer>
 </div>
 
@@ -416,7 +446,7 @@ body.dark.incache #bar{display:flex}
 <script>
 (function(){
   /* ====== À PERSONNALISER ====== */
-  var CODE = "1234";
+  var CODE = "070206";
   var WHISPERS = ["Tu n’as rien à faire ici","Je te vois","Pars","Tu n’es pas seul"];
   var LETTER = [
     "Tu ne devrais pas être là.","",
@@ -447,10 +477,22 @@ body.dark.incache #bar{display:flex}
   var unlocked = false;
   try{ unlocked = localStorage.getItem("valmont") === "1"; }catch(e){}
 
+  /* --- Volet de gauche --- */
+  var drawer = $("drawer"), dtab = $("dtab"), dshade = $("dshade");
+  function setDrawer(o){
+    drawer.classList.toggle("open", o); dshade.classList.toggle("on", o);
+    dtab.setAttribute("aria-expanded", o ? "true" : "false");
+    dtab.setAttribute("aria-label", o ? "Fermer le menu" : "Ouvrir le menu");
+  }
+  dtab.addEventListener("click", function(){ setDrawer(!drawer.classList.contains("open")); });
+  dshade.addEventListener("click", function(){ setDrawer(false); });
+
   /* --- Navigation entre les pages --- */
   var current = "front";
   function show(id){
     current = id;
+    setDrawer(false);
+    document.querySelectorAll("#drawer [data-go]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-go") === id); });
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id === id); });
     document.body.classList.toggle("dark", id === "cache");
     document.body.classList.toggle("lib", id === "library");
@@ -510,7 +552,7 @@ body.dark.incache #bar{display:flex}
     $(id).classList.remove("open");
     if(!$("vault").classList.contains("open") && !$("secret").classList.contains("open")) document.body.style.overflow = "";
   }
-  $("adm").addEventListener("click", function(){ reset(); open("vault"); });
+  $("adm").addEventListener("click", function(){ setDrawer(false); reset(); open("vault"); });
   $("closeVault").addEventListener("click", function(){ close("vault"); });
   $("closeSecret").addEventListener("click", function(){ close("secret"); });
   $("readBtn").addEventListener("click", revealSecret);
@@ -548,7 +590,7 @@ body.dark.incache #bar{display:flex}
     }
   }
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ close("vault"); close("secret"); return; }
+    if(e.key === "Escape"){ close("vault"); close("secret"); setDrawer(false); return; }
     if(!$("vault").classList.contains("open")) return;
     if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key === "Backspace") press("⌫"); else if(e.key.toLowerCase() === "c") press("C");
   });

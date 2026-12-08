@@ -433,7 +433,7 @@ body.dark #drawer,body.dark #dshade{display:none}
 <div class="overlay" id="vault" role="dialog" aria-modal="true" aria-label="Code d’accès">
   <div class="panel">
     <h2>Accès réservé</h2><p class="sub">Saisir le code</p>
-    <div class="dots" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="dots" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
     <div class="pad" id="pad"></div>
     <div id="msg" role="status" aria-live="polite"></div>
     <button class="pill" id="closeVault" type="button" style="margin-top:22px">Retour</button>
@@ -461,13 +461,13 @@ body.dark #drawer,body.dark #dshade{display:none}
     {n:"001",t:"L'escamoteur",img:"images/cartes/l-escamoteur.jpg",p:"Le paysage chaud.\nUn inconnu sous les branches.\nLes yeux de la paix."},
     {n:"002",t:"Junon",img:"images/cartes/junon.jpg",p:"La voix du silence,\nQuelque part est la douleur.\nMais l'esprit est fort."},
     {n:"003",t:"L'impératrice",img:"images/cartes/l-imperatrice.jpg",p:"Sous le feu de l'Homme,\nL'espoir renaît comme un rêve.\nL'impératrice vit."},
-    {n:"004",t:"Jupiter",img:"images/cartes/jupiter.jpg",p:"Le périple antique,\nL'érudit cultive le mythe.\nQue dure dévotion."},
-    {n:"005",t:"L'amoureux",img:"images/cartes/l-amoureux.jpg",p:"Le temps d'un moment,\nLa passion et le désir\nLaissent place à la ruse."},
-    {n:"006",t:"Le chariot",img:"images/cartes/le-chariot.jpg",p:"Au bout du chemin,\nLa valeur du soupirant.\nTerreur et patience."},
-    {n:"007",t:"La justice",img:"images/cartes/la-justice.jpg",p:"La fin de la vie.\nLa sentence de la justice.\nL'éternel est digne."},
-    {n:"008",t:"Le capucin",img:"images/cartes/the-monk.png",p:"«Je ne sais pas si je peux tenir encore longtemps.\nLa création du Cercle était une erreur, ça me dépasse complètement.\nLa noirceur m'engloutit, je veux me retirer de cette coque.\nMa vocation n'est plus, mon dévouement envolé.»"},
-    {n:"009",t:"La roue de fortune",img:"images/cartes/la-roue-de-fortune.jpg",p:"Le doute n'est qu'une phase.\nBientôt le cycle s'achèvera,\nLaisse place au repos."},
     {n:"004",t:"L'empereur",img:"images/cartes/l-empereur.jpg",p:"Le cri des batailles.\nParesse n'est qu'une vile vipère,\nLa légion vaincra."},
+    {n:"005",t:"Jupiter",img:"images/cartes/jupiter.jpg",p:"Le périple antique,\nL'érudit cultive le mythe.\nQue dure dévotion."},
+    {n:"006",t:"L'amoureux",img:"images/cartes/l-amoureux.jpg",p:"Le temps d'un moment,\nLa passion et le désir\nLaissent place à la ruse."},
+    {n:"007",t:"Le chariot",img:"images/cartes/le-chariot.jpg",p:"Au bout du chemin,\nLa valeur du soupirant.\nTerreur et patience."},
+    {n:"008",t:"La justice",img:"images/cartes/la-justice.jpg",p:"La fin de la vie.\nLa sentence de la justice.\nL'éternel est digne."},
+    {n:"009",t:"Le capucin",img:"images/cartes/the-monk.png",p:"«Je ne sais pas si je peux tenir encore longtemps.\nLa création du Cercle était une erreur, ça me dépasse complètement.\nLa noirceur m'engloutit, je veux me retirer de cette coque.\nMa vocation n'est plus, mon dévouement envolé.»"},
+    {n:"010",t:"La roue de fortune",img:"images/cartes/la-roue-de-fortune.jpg",p:"Le doute n'est qu'une phase.\nBientôt le cycle s'achèvera,\nLaisse place au repos."},
     {n:"013",t:"Salle 3",img:"",secret:true,p:"Ils chantent quand la lampe tremble.\nNe réponds pas.\nCompte les barreaux, compte les yeux,\nIl en manque toujours un."},
     {n:"014",t:"César",img:"",secret:true,p:"César n’est jamais parti.\nIl attend derrière la porte,\nEt la porte, c’est toi."},
   ];
@@ -571,7 +571,7 @@ body.dark #drawer,body.dark #dshade{display:none}
   function render(){ dotEls.forEach(function(d,i){ d.classList.toggle("on", i < entered.length); }); }
   function reset(){ entered = ""; msg.textContent = ""; render(); }
   function press(k){
-    if(k === "C") entered = ""; else if(k === "⌫") entered = entered.slice(0,-1); else if(entered.length < 4) entered += k;
+    if(k === "C") entered = ""; else if(k === "⌫") entered = entered.slice(0,-1); else if(entered.length < 6) entered += k;
     msg.textContent = ""; render();
     if(entered.length === 6){
       if(entered === CODE){
